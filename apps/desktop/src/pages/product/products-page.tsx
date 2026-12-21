@@ -32,6 +32,7 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
+import { IconActionButton } from "../../components/actions/icon-action-button";
 import { Page } from "../../components/layout";
 import { createPersistentProductAuditSink } from "./product-audit-sink";
 import { getProductErrorMessage } from "./product-error-presenter";
@@ -820,6 +821,7 @@ export function ProductsPage() {
                     <th>خرید</th>
                     <th>فروش</th>
                     <th>وضعیت</th>
+                    <th>عملیات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -850,12 +852,11 @@ export function ProductsPage() {
                       <td>{item.purchasable ? "بله" : "خیر"}</td>
                       <td>{item.sellable ? "بله" : "خیر"}</td>
                       <td>
-                        <span
-                          className={`product-status product-status--${item.status}`}
-                        >
+                        <span className={`product-status product-status--${item.status}`}>
                           {item.status === "active" ? "فعال" : "غیرفعال"}
                         </span>
                       </td>
+                      <td><div className="ui-row-actions"><IconActionButton icon="view" label={`نمایش ${item.title}`} onClick={(event) => { event.stopPropagation(); setSelectedId(item.productId); }} /></div></td>
                     </tr>
                   ))}
                 </tbody>
@@ -990,22 +991,8 @@ export function ProductsPage() {
                 {detail.masterData.operational.lotTracking && <span>بچ</span>}
               </div>
               <div className="product-detail__actions">
-                <button
-                  className="product-button product-button--primary"
-                  type="button"
-                  onClick={startEdit}
-                  disabled={!can(productPermissions.update)}
-                >
-                  ویرایش
-                </button>
-                <button
-                  className="product-button"
-                  type="button"
-                  onClick={() => void toggleStatus()}
-                  disabled={saving || !can(productPermissions.changeStatus)}
-                >
-                  {detail.status === "active" ? "غیرفعال کردن" : "فعال کردن"}
-                </button>
+                <IconActionButton icon="edit" label="ویرایش کالا یا خدمت" onClick={startEdit} disabled={!can(productPermissions.update)} />
+                <IconActionButton icon={detail.status === "active" ? "archive" : "restore"} label={detail.status === "active" ? "غیرفعال کردن کالا یا خدمت" : "فعال کردن کالا یا خدمت"} onClick={() => void toggleStatus()} disabled={saving || !can(productPermissions.changeStatus)} />
               </div>
             </>
           )}

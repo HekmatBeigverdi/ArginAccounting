@@ -133,3 +133,19 @@ h1, h2, h3, h4 { text-align: start; }
  * Vite starter rules and legacy Foundation feature selectors were retired so
  * feature workspaces cannot override shared UI primitives by accident.
  */
+
+
+/* Shared compact table and filter treatment used by workspace list pages. */
+.app-shell__main table { border-collapse: collapse; font-size: var(--ui-density-font-size); }
+.app-shell__main table th,
+.app-shell__main table td { padding: var(--ui-density-cell-y) var(--ui-density-cell-x); vertical-align: middle; }
+.app-shell__main table tbody tr:hover { background: var(--ui-primary-soft); }
+.app-shell__main :where(.party-toolbar, .product-toolbar, .warehouse-toolbar, .dimensions-toolbar, .inventory-workspace__toolbar, .sales-workspace__toolbar, .purchase-workspace__toolbar) { gap: var(--ui-density-gap); }
+.app-shell__main :where(.party-toolbar, .product-toolbar, .warehouse-toolbar, .dimensions-toolbar) :where(input, select) { min-height: var(--ui-density-control-height); }
+.ui-icon-action { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 2rem; height: 2rem; padding: .35rem; border: 1px solid transparent; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-text-muted); cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+.ui-icon-action svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ui-icon-action:hover:not(:disabled) { border-color: var(--ui-border); background: var(--ui-surface); color: var(--ui-primary); }
+.ui-icon-action:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
+.ui-icon-action:disabled { opacity: .45; cursor: not-allowed; }
+.ui-row-actions { display: flex; align-items: center; gap: .15rem; white-space: nowrap; }
+.app-shell__main :where([class*="toolbar"], [class*="filters"]) { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-density-gap); }

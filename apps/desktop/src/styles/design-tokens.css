@@ -42,7 +42,7 @@
   --ui-page-max: 1440px;
   --ui-workspace-height: calc(100dvh - 10.5rem);
 
-  /* Comfortable is the product default and remains denser than legacy Argin UI. */
+  /* Compact density is the default across the workspace. */
   --ui-control-height: 2.25rem;
   --ui-control-height-compact: 2rem;
   --ui-table-cell-x: 0.625rem;

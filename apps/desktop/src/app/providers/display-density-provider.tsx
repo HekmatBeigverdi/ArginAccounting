@@ -10,7 +10,7 @@ import {
 export type DisplayDensity = "compact" | "comfortable" | "spacious";
 
 const STORAGE_KEY = "argin.ui.display-density";
-const DEFAULT_DENSITY: DisplayDensity = "comfortable";
+const DEFAULT_DENSITY: DisplayDensity = "compact";
 
 interface DisplayDensityContextValue {
   density: DisplayDensity;
