@@ -4,7 +4,7 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  min-height: 2.35rem;
+  min-height: 2.142rem;
   direction: ltr;
   user-select: none;
   -webkit-user-select: none;
@@ -19,15 +19,14 @@
   align-items: center;
   gap: .55rem;
   min-width: 0;
-  padding: 0 .8rem;
+  padding: 0 1.175rem;
   overflow: hidden;
 }
 
-.desktop-titlebar__identity img {
+.desktop-titlebar__identity strong {
   flex: 0 0 auto;
-  width: 1.5rem;
-  height: 1.5rem;
-  object-fit: contain;
+  font-size: .82rem;
+  font-weight: 700;
 }
 
 .desktop-titlebar__identity span {
@@ -38,18 +37,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   direction: rtl;
-  font-size: .78rem;
-  font-weight: 700;
-}
-
-.desktop-titlebar--login {
-  min-height: 2.875rem;
-  background: #fff;
-  border-bottom-color: #e3e8e0;
-}
-
-.desktop-titlebar--login .desktop-titlebar__identity {
-  padding-inline: 1.25rem;
 }
 
 .desktop-titlebar__controls {
@@ -71,6 +58,7 @@
   font: inherit;
   cursor: default;
 }
+.desktop-titlebar__button img { display: block; }
 
 .desktop-titlebar__button:hover {
   background: var(--ui-surface-subtle);

@@ -8,7 +8,7 @@ import {
   CompanyValidationError,
   updateCompanyActivityType
 } from "@argin/company";
-import { SqliteCompanyUnitOfWork } from "@argin/company-tauri";
+import { SqliteCompanyRepository, SqliteCompanyUnitOfWork } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useActiveContext } from "../../app/providers/active-context-provider";
@@ -16,7 +16,7 @@ import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Badge } from "../../components/data-display";
 import { Feedback } from "../../components/feedback";
 import { Button, Field, Input, Select } from "../../components/forms";
-import { Card, Page, Panel } from "../../components/layout";
+import { Page, Panel } from "../../components/layout";
 import { CompanySetupForm } from "../../features/company/company-setup-form";
 
 import "./company-workspace.css";
@@ -26,6 +26,11 @@ export function CompanySetupPage() {
   const { session } = useAuthSession();
   const [showCreate, setShowCreate] = useState(context.companies.length === 0);
   const [showBranchForm, setShowBranchForm] = useState(false);
+  const [editingCompany, setEditingCompany] = useState(false);
+  const [codingModalOpen, setCodingModalOpen] = useState(false);
+  const [editLegalName, setEditLegalName] = useState("");
+  const [editTradeName, setEditTradeName] = useState("");
+  const [editNationalId, setEditNationalId] = useState("");
   const [branchCode, setBranchCode] = useState("");
   const [branchName, setBranchName] = useState("");
   const [activityType, setActivityType] = useState<CompanyActivityType>(
@@ -104,6 +109,17 @@ export function CompanySetupPage() {
     }
   }
 
+
+  async function saveCompany(company: NonNullable<typeof activeCompany>): Promise<void> {
+    setIsSaving(true); setError(""); setMessage("");
+    try {
+      const database = await getDesktopDatabase();
+      await new SqliteCompanyRepository(database).update({ ...company, legalName: editLegalName.trim(), tradeName: editTradeName.trim() || null, nationalId: editNationalId.trim() || null, activityType, updatedAt: new Date().toISOString() });
+      await context.refresh(); context.setCompanyId(company.id); setEditingCompany(false); setMessage("اطلاعات شرکت به‌روزرسانی شد.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "ذخیره اطلاعات شرکت انجام نشد."); }
+    finally { setIsSaving(false); }
+  }
+
   async function createBranch(): Promise<void> {
     if (!activeCompany) return;
     setIsSavingBranch(true);
@@ -142,226 +158,25 @@ export function CompanySetupPage() {
   return (
     <Page className="company-workspace">
       <header className="company-workspace__header">
-        <div>
-          <h2>شرکت‌ها و شعب</h2>
-          <p>انتخاب شرکت، مدیریت شعب موجود و ثبت شرکت یا شعبه جدید در یک فضای کاری یکپارچه.</p>
-        </div>
-        <Button
-          type="button"
-          variant={showCreate ? "default" : "primary"}
-          onClick={() => setShowCreate((current) => !current)}
-        >
-          {showCreate ? "بازگشت به اطلاعات شرکت" : "تعریف شرکت جدید"}
-        </Button>
+        <div><h2>شرکت‌ها و شعب</h2><p>شرکت را انتخاب کنید تا شعب آن در ادامه نمایش داده شوند.</p></div>
+        <Button type="button" variant="primary" onClick={() => setShowCreate((current) => !current)}>{showCreate ? "بازگشت به فهرست" : "تعریف شرکت جدید"}</Button>
       </header>
-
       {context.error ? <Feedback tone="error">{context.error}</Feedback> : null}
       {error ? <Feedback tone="error">{error}</Feedback> : null}
       {message ? <Feedback tone="success">{message}</Feedback> : null}
-
-      {showCreate ? (
-        <Panel className="company-workspace__create-panel">
-          <div className="company-workspace__panel-title">
-            <h3>تعریف شرکت و دفتر مرکزی</h3>
-            <p>ثبت اولیه شرکت، دفتر مرکزی و اطلاعات اختیاری مالیاتی.</p>
-          </div>
-          <CompanySetupForm
-            onCreated={async (result) => {
-              await context.refresh();
-              context.setCompanyId(result.companyId);
-              setShowCreate(false);
-              setMessage("شرکت جدید ایجاد شد و به‌عنوان شرکت فعال انتخاب شد.");
-            }}
-          />
+      {showCreate ? <Panel className="company-workspace__create-panel"><div className="company-workspace__panel-title"><h3>تعریف شرکت و دفتر مرکزی</h3><p>ثبت اولیه شرکت، دفتر مرکزی و اطلاعات اختیاری مالیاتی.</p></div><CompanySetupForm onCreated={async (result) => { await context.refresh(); context.setCompanyId(result.companyId); setShowCreate(false); setMessage("شرکت جدید ایجاد شد و به‌عنوان شرکت فعال انتخاب شد."); }} /></Panel> : <>
+        <Panel className="company-workspace__table-panel">
+          <div className="company-workspace__panel-title"><h3>فهرست شرکت‌ها</h3><p>{context.companies.length} شرکت ثبت‌شده</p></div>
+          {context.companies.length ? <div className="company-workspace__table-wrap"><table className="company-workspace__table"><thead><tr><th>کد</th><th>نام شرکت</th><th>نام تجاری</th><th>شناسه ملی</th><th>نوع فعالیت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>{context.companies.map((company) => <tr key={company.id} className={company.id === context.companyId ? "is-selected" : ""} onClick={() => selectCompany(company.id, company.activityType)}>
+            {company.id === context.companyId && editingCompany ? <><td dir="ltr">{company.code}</td><td><Input aria-label="نام شرکت" value={editLegalName} onChange={(e) => setEditLegalName(e.target.value)} /></td><td><Input aria-label="نام تجاری" value={editTradeName} onChange={(e) => setEditTradeName(e.target.value)} /></td><td><Input aria-label="شناسه ملی" value={editNationalId} onChange={(e) => setEditNationalId(e.target.value)} /></td><td><Select value={activityType} onChange={(e) => setActivityType(e.target.value as CompanyActivityType)}>{Object.entries(companyActivityTypeLabels).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</Select></td><td>{company.status === "active" ? "فعال" : "غیرفعال"}</td><td><Button compact variant="primary" disabled={isSaving || !editLegalName.trim()} onClick={(e) => { e.stopPropagation(); void saveCompany(company); }}>ذخیره</Button> <Button compact onClick={(e) => { e.stopPropagation(); setEditingCompany(false); }}>انصراف</Button></td></> : <><td dir="ltr">{company.code}</td><td><strong>{company.legalName}</strong></td><td>{company.tradeName || "—"}</td><td dir="ltr">{company.nationalId || "—"}</td><td>{companyActivityTypeLabels[company.activityType]}</td><td><Badge tone={company.status === "active" ? "success" : "neutral"}>{company.status === "active" ? "فعال" : "غیرفعال"}</Badge></td><td>{company.id === context.companyId ? <Button compact onClick={(e) => { e.stopPropagation(); setEditLegalName(company.legalName); setEditTradeName(company.tradeName ?? ""); setEditNationalId(company.nationalId ?? ""); setActivityType(company.activityType); setEditingCompany(true); }}>ویرایش</Button> : ""}</td></>}
+          </tr>)}</tbody></table></div> : <Feedback tone="info">هنوز شرکتی ثبت نشده است.</Feedback>}
         </Panel>
-      ) : (
-        <div className="company-workspace__grid">
-          <Panel>
-            <div className="company-workspace__panel-title">
-              <h3>فهرست شرکت‌ها</h3>
-              <p>{context.companies.length} شرکت ثبت‌شده</p>
-            </div>
-
-            {context.companies.length === 0 ? (
-              <Feedback tone="info">هنوز شرکتی ثبت نشده است.</Feedback>
-            ) : (
-              <div className="company-workspace__list">
-                {context.companies.map((company) => (
-                  <button
-                    key={company.id}
-                    type="button"
-                    className={[
-                      "company-workspace__company-button",
-                      company.id === context.companyId
-                        ? "company-workspace__company-button--active"
-                        : ""
-                    ].filter(Boolean).join(" ")}
-                    aria-pressed={company.id === context.companyId}
-                    onClick={() => selectCompany(company.id, company.activityType)}
-                  >
-                    <strong>{company.legalName}</strong>
-                    <span>{company.code} · {companyActivityTypeLabels[company.activityType]}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </Panel>
-
-          <div className="company-workspace__details">
-            {!activeCompany ? (
-              <Feedback tone="info">
-                برای مشاهده اطلاعات، یک شرکت را از فهرست انتخاب کنید یا شرکت جدیدی بسازید.
-              </Feedback>
-            ) : (
-              <>
-                <Card
-                  header={
-                    <>
-                      <div>
-                        <h3>{activeCompany.legalName}</h3>
-                        <p>{activeCompany.tradeName || "بدون نام تجاری"}</p>
-                      </div>
-                      <Badge tone={activeCompany.status === "active" ? "success" : "neutral"}>
-                        {activeCompany.status === "active" ? "فعال" : "غیرفعال"}
-                      </Badge>
-                    </>
-                  }
-                >
-                  <div className="company-workspace__summary-grid">
-                    <div className="company-workspace__summary-item">
-                      <span>کد شرکت</span>
-                      <strong dir="ltr">{activeCompany.code}</strong>
-                    </div>
-                    <div className="company-workspace__summary-item">
-                      <span>شناسه ملی</span>
-                      <strong dir="ltr">{activeCompany.nationalId || "—"}</strong>
-                    </div>
-                    <div className="company-workspace__summary-item">
-                      <span>شماره ثبت</span>
-                      <strong dir="ltr">{activeCompany.registrationNumber || "—"}</strong>
-                    </div>
-                    <div className="company-workspace__summary-item">
-                      <span>ارز پایه</span>
-                      <strong>ریال ایران</strong>
-                    </div>
-                    <div className="company-workspace__summary-item">
-                      <span>زبان و تقویم</span>
-                      <strong>فارسی · شمسی</strong>
-                    </div>
-                    <div className="company-workspace__summary-item">
-                      <span>تعداد شعب</span>
-                      <strong>{context.branches.length}</strong>
-                    </div>
-                  </div>
-                </Card>
-
-                <Card header={<h3>نوع فعالیت و الگوی کدینگ</h3>}>
-                  <div className="company-workspace__activity-form">
-                    <Field
-                      label="نوع فعالیت"
-                      hint="تغییر نوع فعالیت فقط پیشنهاد الگوی کدینگ را تغییر می‌دهد و کدینگ بدون پیش‌نمایش و تأیید اعمال نمی‌شود."
-                    >
-                      <Select
-                        value={activityType}
-                        disabled={!canUpdateActivity || isSaving}
-                        onChange={(event) => setActivityType(event.target.value as CompanyActivityType)}
-                      >
-                        {Object.entries(companyActivityTypeLabels).map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Button
-                      type="button"
-                      variant="primary"
-                      disabled={!canUpdateActivity || isSaving || activityType === activeCompany.activityType}
-                      onClick={() => { void saveActivityType(); }}
-                    >
-                      {isSaving ? "در حال ذخیره..." : "ذخیره نوع فعالیت"}
-                    </Button>
-                  </div>
-                  {!canUpdateActivity ? (
-                    <Feedback tone="warning">مجوز تغییر نوع فعالیت شرکت را ندارید.</Feedback>
-                  ) : null}
-                </Card>
-
-                <Card
-                  header={
-                    <div className="company-workspace__branch-header">
-                      <div>
-                        <h3>شعب شرکت</h3>
-                        <p>دفتر مرکزی و شعب عملیاتی شرکت فعال</p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant={showBranchForm ? "default" : "primary"}
-                        compact
-                        onClick={() => {
-                          setShowBranchForm((current) => !current);
-                          setError("");
-                        }}
-                      >
-                        {showBranchForm ? "انصراف" : "+ افزودن شعبه"}
-                      </Button>
-                    </div>
-                  }
-                >
-                  {showBranchForm ? (
-                    <div className="company-workspace__branch-create">
-                      <div className="company-workspace__branch-create-grid">
-                        <Field label="کد شعبه" hint="کد باید در همین شرکت یکتا باشد.">
-                          <Input
-                            value={branchCode}
-                            autoFocus
-                            maxLength={32}
-                            onChange={(event) => setBranchCode(event.target.value)}
-                          />
-                        </Field>
-                        <Field label="نام شعبه">
-                          <Input
-                            value={branchName}
-                            maxLength={120}
-                            onChange={(event) => setBranchName(event.target.value)}
-                          />
-                        </Field>
-                      </div>
-                      <div className="company-workspace__branch-create-actions">
-                        <Button
-                          type="button"
-                          variant="primary"
-                          disabled={isSavingBranch || !branchCode.trim() || !branchName.trim()}
-                          onClick={() => { void createBranch(); }}
-                        >
-                          {isSavingBranch ? "در حال ثبت..." : "ثبت شعبه"}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {context.branches.length === 0 ? (
-                    <Feedback tone="info">برای این شرکت شعبه‌ای ثبت نشده است.</Feedback>
-                  ) : (
-                    <div className="company-workspace__branches">
-                      {context.branches.map((branch) => (
-                        <div key={branch.id} className="company-workspace__branch-row">
-                          <div className="company-workspace__branch-name">
-                            <strong>{branch.name}</strong>
-                            <small>کد {branch.code}</small>
-                          </div>
-                          {branch.isHeadOffice ? <Badge tone="info">دفتر مرکزی</Badge> : <Badge>شعبه</Badge>}
-                          <Badge tone={branch.status === "active" ? "success" : "neutral"}>
-                            {branch.status === "active" ? "فعال" : "غیرفعال"}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </Card>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+        {activeCompany && <Panel className="company-workspace__branch-panel"><div className="company-workspace__branch-header"><div><h3>شعب {activeCompany.legalName}</h3><p>{context.branches.length} شعبه · شرکت انتخاب‌شده</p></div><div className="company-workspace__branch-actions"><Button compact onClick={() => setCodingModalOpen(true)}>تغییر الگوی کدینگ</Button><Button compact variant="primary" onClick={() => setShowBranchForm((current) => !current)}>{showBranchForm ? "انصراف" : "+ افزودن شعبه"}</Button></div></div>
+          {showBranchForm && <div className="company-workspace__branch-create"><div className="company-workspace__branch-create-grid"><Field label="کد شعبه"><Input value={branchCode} maxLength={32} onChange={(e) => setBranchCode(e.target.value)} /></Field><Field label="نام شعبه"><Input value={branchName} maxLength={120} onChange={(e) => setBranchName(e.target.value)} /></Field></div><div className="company-workspace__branch-create-actions"><Button variant="primary" disabled={isSavingBranch || !branchCode.trim() || !branchName.trim()} onClick={() => void createBranch()}>{isSavingBranch ? "در حال ثبت..." : "ثبت شعبه"}</Button></div></div>}
+          {context.branches.length ? <div className="company-workspace__table-wrap"><table className="company-workspace__table"><thead><tr><th>کد شعبه</th><th>نام شعبه</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody>{context.branches.map((branch) => <tr key={branch.id}><td dir="ltr">{branch.code}</td><td>{branch.name}</td><td>{branch.isHeadOffice ? <Badge tone="info">دفتر مرکزی</Badge> : <Badge>شعبه</Badge>}</td><td><Badge tone={branch.status === "active" ? "success" : "neutral"}>{branch.status === "active" ? "فعال" : "غیرفعال"}</Badge></td></tr>)}</tbody></table></div> : <Feedback tone="info">برای این شرکت شعبه‌ای ثبت نشده است.</Feedback>}
+        </Panel>}
+      </>}
+      {codingModalOpen && <div className="company-workspace__modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCodingModalOpen(false); }}><section className="company-workspace__modal" role="dialog" aria-modal="true" aria-labelledby="company-coding-title"><header><h3 id="company-coding-title">تغییر الگوی کدینگ</h3><button type="button" aria-label="بستن" onClick={() => setCodingModalOpen(false)}>×</button></header><p>برای شرکت «{activeCompany?.legalName}» الگوی کدینگ را پیش‌نمایش و سپس تأیید کنید.</p><div className="company-workspace__modal-actions"><Button onClick={() => setCodingModalOpen(false)}>بعداً</Button><Button variant="primary" onClick={() => { window.location.href = "/accounting/coding-templates"; }}>انتخاب و پیش‌نمایش الگو</Button></div></section></div>}
     </Page>
   );
 }
