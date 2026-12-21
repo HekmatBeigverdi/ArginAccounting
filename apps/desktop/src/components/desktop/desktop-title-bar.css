@@ -23,6 +23,13 @@
   overflow: hidden;
 }
 
+.desktop-titlebar__identity img {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
 .desktop-titlebar__identity strong {
   flex: 0 0 auto;
   font-size: .82rem;

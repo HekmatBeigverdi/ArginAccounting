@@ -1,18 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   addCompanyBranch,
   companyActivityTypeLabels,
-  companyProfilePermissions,
-  type CompanyActivityType,
   CompanyValidationError,
-  updateCompanyActivityType
+  type CompanyActivityType,
 } from "@argin/company";
 import { SqliteCompanyRepository, SqliteCompanyUnitOfWork } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useActiveContext } from "../../app/providers/active-context-provider";
-import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Badge } from "../../components/data-display";
 import { Feedback } from "../../components/feedback";
 import { Button, Field, Input, Select } from "../../components/forms";
@@ -23,7 +20,6 @@ import "./company-workspace.css";
 
 export function CompanySetupPage() {
   const context = useActiveContext();
-  const { session } = useAuthSession();
   const [showCreate, setShowCreate] = useState(context.companies.length === 0);
   const [showBranchForm, setShowBranchForm] = useState(false);
   const [editingCompany, setEditingCompany] = useState(false);
@@ -40,14 +36,6 @@ export function CompanySetupPage() {
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingBranch, setIsSavingBranch] = useState(false);
-
-  const permissions = useMemo(
-    () => new Set(session?.user.permissions ?? []),
-    [session]
-  );
-  const hasFullAccess = permissions.has("system.full-access");
-  const canUpdateActivity =
-    hasFullAccess || permissions.has(companyProfilePermissions.updateActivityType);
 
   const activeCompany = context.activeCompany;
 
@@ -69,46 +57,6 @@ export function CompanySetupPage() {
     context.setCompanyId(companyId);
     setShowCreate(false);
   }
-
-  async function saveActivityType(): Promise<void> {
-    if (!activeCompany || !canUpdateActivity) return;
-    setIsSaving(true);
-    setMessage("");
-    setError("");
-
-    try {
-      const database = await getDesktopDatabase();
-      const unitOfWork = new SqliteCompanyUnitOfWork(database);
-      await updateCompanyActivityType(
-        unitOfWork,
-        {
-          hasPermission(permission) {
-            return Promise.resolve(hasFullAccess || permissions.has(permission));
-          }
-        },
-        {
-          companyId: activeCompany.id,
-          activityType
-        }
-      );
-      await context.refresh();
-      context.setCompanyId(activeCompany.id);
-      setMessage("نوع فعالیت شرکت با موفقیت به‌روزرسانی شد. پیشنهاد الگوی کدینگ فقط پس از پیش‌نمایش و تأیید قابل اعمال است.");
-    } catch (reason) {
-      if (reason instanceof CompanyValidationError) {
-        setError(reason.issues.map((issue) => issue.message).join(" "));
-      } else {
-        setError(
-          reason instanceof Error
-            ? reason.message
-            : "به‌روزرسانی اطلاعات شرکت انجام نشد."
-        );
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
 
   async function saveCompany(company: NonNullable<typeof activeCompany>): Promise<void> {
     setIsSaving(true); setError(""); setMessage("");

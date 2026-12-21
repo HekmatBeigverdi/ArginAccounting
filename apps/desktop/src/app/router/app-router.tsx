@@ -4,6 +4,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { AppShell } from "../shell/app-shell";
+import { DesktopTitleBar } from "../../components/desktop/desktop-title-bar";
 import { useAuthSession } from "../providers/auth-session-provider";
 
 import { DashboardPage } from "../../pages/dashboard/dashboard-page";
@@ -47,10 +48,10 @@ function AuthenticatedAppShell() {
   return session ? <AppShell /> : <Navigate to="/login" replace />;
 }
 
-export function AppRouter() {
+function RoutedAppContent() {
   return (
-    <HashRouter>
-      <WindowResizePolicy />
+    <>
+      <DesktopTitleBar />
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
         <Route element={<AuthenticatedAppShell />}>
@@ -85,6 +86,15 @@ export function AppRouter() {
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Route>
       </Routes>
+    </>
+  );
+}
+
+export function AppRouter() {
+  return (
+    <HashRouter>
+      <WindowResizePolicy />
+      <RoutedAppContent />
     </HashRouter>
   );
 }
