@@ -7,6 +7,7 @@ import type {
 import type {
   DatabaseSession
 } from "@argin/database";
+import { assertUnused } from "./assert-unused";
 
 interface CompanyRow {
   id: string;
@@ -214,6 +215,11 @@ export class SqliteCompanyRepository
         company.id
       ]
     );
+  }
+
+  async deleteIfUnused(id: string): Promise<void> {
+    await assertUnused(this.database, "companies", id, "company");
+    await this.database.execute("DELETE FROM companies WHERE id = ?", [id]);
   }
 
   private async supportsActivityType(): Promise<boolean> {

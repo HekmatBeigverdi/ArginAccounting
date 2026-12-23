@@ -7,6 +7,7 @@ import type {
 import type {
   DatabaseSession
 } from "@argin/database";
+import { assertUnused } from "./assert-unused";
 
 interface BranchRow {
   id: string;
@@ -160,5 +161,10 @@ export class SqliteBranchRepository
         branch.id
       ]
     );
+  }
+
+  async deleteIfUnused(id: string): Promise<void> {
+    await assertUnused(this.database, "branches", id, "branch");
+    await this.database.execute("DELETE FROM branches WHERE id = ?", [id]);
   }
 }

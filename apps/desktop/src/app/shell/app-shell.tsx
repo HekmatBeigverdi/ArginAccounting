@@ -386,6 +386,16 @@ export function AppShell() {
         >
           <label className="app-shell__setting-row">
             <span className="app-shell__setting-select">
+              <select value={context.companyId} disabled={context.isLoading || context.companies.length === 0} onChange={(event) => context.setCompanyId(event.target.value)}>
+                {context.companies.length === 0 && <option value="">شرکتی موجود نیست</option>}
+                {context.companies.map((company) => <option key={company.id} value={company.id}>{company.legalName}</option>)}
+              </select>
+              <img src={settingsChevron} alt="" aria-hidden="true" />
+            </span>
+            <strong>شرکت فعال</strong>
+          </label>
+          <label className="app-shell__setting-row">
+            <span className="app-shell__setting-select">
               <select value={context.fiscalYearId} disabled={context.isLoading || context.fiscalYears.length === 0} onChange={(event) => context.setFiscalYearId(event.target.value)}>
                 {context.fiscalYears.length === 0 && <option value="">سال مالی موجود نیست</option>}
                 {context.fiscalYears.map((year) => <option key={year.id} value={year.id}>{year.title}{year.isCurrent ? " – جاری" : ""}</option>)}

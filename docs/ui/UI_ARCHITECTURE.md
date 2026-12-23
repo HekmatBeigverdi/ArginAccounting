@@ -196,6 +196,19 @@ Shared feedback semantics include:
 
 User-facing explanations are Persian and actionable. Technical diagnostics may be exposed consistently when useful for support/debugging, but do not replace the user-facing explanation.
 
+### Form Error Toast Convention
+
+Form validation and submission errors use a dismissible error toast so the form remains visible and the user can correct it in place. Apply this convention across desktop modules:
+
+- show the toast when validation or submission fails; show multiple validation issues together in the same toast;
+- place it inside the form's active dialog/workspace surface, at that surface's top-left in RTL layouts, so it remains visually associated with the form and does not float relative to the application window;
+- provide a visible close button with an accessible label;
+- begin a brief fade/slide-out transition after five seconds, then remove the toast from the DOM; manual dismissal uses the same transition;
+- expose the message as an assertive alert for assistive technology;
+- use the toast for transient form errors. Keep errors that require ongoing attention, technical diagnostics, loading states, and success confirmations in their appropriate persistent or status surfaces.
+
+New and updated forms should follow this behavior consistently. Keep toast presentation in shared feedback primitives when reused across modules; feature code supplies the message and owns the validation/submission state.
+
 ## Reuse Rule
 
 A component becomes shared when its interaction/visual semantics are generic across multiple modules. Domain-defined behavior stays feature-local.
