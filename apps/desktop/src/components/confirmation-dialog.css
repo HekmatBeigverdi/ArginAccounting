@@ -1,0 +1,45 @@
+.confirmation-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: var(--ui-space-4);
+  background: rgb(15 23 42 / .38);
+  backdrop-filter: blur(3px);
+  animation: confirmation-dialog-backdrop-in .16s ease-out;
+}
+.confirmation-dialog {
+  width: min(25rem, 100%);
+  padding: 1.65rem;
+  border: 1px solid color-mix(in srgb, var(--ui-danger) 12%, var(--ui-border));
+  border-radius: 1.15rem;
+  background: var(--ui-surface);
+  box-shadow: 0 24px 70px rgb(15 23 42 / .2), 0 4px 14px rgb(15 23 42 / .08);
+  text-align: center;
+  animation: confirmation-dialog-in .2s cubic-bezier(.2,.8,.2,1);
+}
+.confirmation-dialog__icon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  margin: 0 auto .8rem;
+  border: 1px solid color-mix(in srgb, var(--ui-danger) 18%, transparent);
+  border-radius: 1rem;
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+}
+.confirmation-dialog__icon svg { width: 1.55rem; height: 1.55rem; }
+.confirmation-dialog__eyebrow { margin: 0 0 .25rem; color: var(--ui-danger); font-size: .73rem; font-weight: 800; }
+.confirmation-dialog h3 { margin: 0; color: var(--ui-text); font-size: 1.2rem; }
+.confirmation-dialog__description { margin: .65rem 0 1.25rem; color: var(--ui-text-muted); font-size: .88rem; line-height: 1.9; }
+.confirmation-dialog__description strong { color: var(--ui-text); }
+.confirmation-dialog__error { margin-block: .75rem; padding: .8rem 1rem; border: 1px solid #fecaca; border-radius: .7rem; background: var(--ui-danger-soft); color: var(--ui-danger); line-height: 1.8; }
+.confirmation-dialog__actions { display: flex; justify-content: center; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--ui-border); }
+.confirmation-dialog__actions .ui-button--danger { border-color: color-mix(in srgb, var(--ui-danger) 24%, transparent); }
+@keyframes confirmation-dialog-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirmation-dialog-in { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-dialog-backdrop, .confirmation-dialog { animation: none; }
+}

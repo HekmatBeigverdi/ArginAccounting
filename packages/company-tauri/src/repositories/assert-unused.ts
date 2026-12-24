@@ -1,7 +1,7 @@
 import type { DatabaseSession } from "@argin/database";
 
 interface TableRow { name: string }
-interface ForeignKeyRow { table: string; from: string; to: string | null }
+interface ForeignKeyRow { id: number; seq: number; table: string; from: string; to: string | null }
 
 function quoteIdentifier(value: string): string {
   return `"${value.replaceAll('"', '""')}"`;
@@ -18,12 +18,27 @@ export async function assertUnused(
   );
   for (const { name } of tables) {
     const foreignKeys = await database.query<ForeignKeyRow>(`PRAGMA foreign_key_list(${quoteIdentifier(name)})`);
-    for (const key of foreignKeys) {
-      if (key.table !== tableName) continue;
-      const targetColumn = key.to ?? "id";
+    const matchingKeys = foreignKeys.filter((key) => key.table === tableName);
+    const foreignKeyGroups = new Map<number, ForeignKeyRow[]>();
+    for (const key of matchingKeys) {
+      const group = foreignKeyGroups.get(key.id) ?? [];
+      group.push(key);
+      foreignKeyGroups.set(key.id, group);
+    }
+
+    for (const group of foreignKeyGroups.values()) {
+      const conditions: string[] = [];
+      const parameters: string[] = [];
+      for (const key of group.sort((left, right) => left.seq - right.seq)) {
+        const targetColumn = key.to ?? "id";
+        conditions.push(
+          `${quoteIdentifier(key.from)} = (SELECT ${quoteIdentifier(targetColumn)} FROM ${quoteIdentifier(tableName)} WHERE id = ? LIMIT 1)`
+        );
+        parameters.push(id);
+      }
       const reference = await database.queryOne<{ used: number }>(
-        `SELECT EXISTS(SELECT 1 FROM ${quoteIdentifier(name)} WHERE ${quoteIdentifier(key.from)} = (SELECT ${quoteIdentifier(targetColumn)} FROM ${quoteIdentifier(tableName)} WHERE id = ? LIMIT 1)) AS used`,
-        [id]
+        `SELECT EXISTS(SELECT 1 FROM ${quoteIdentifier(name)} WHERE ${conditions.join(" AND ")}) AS used`,
+        parameters
       );
       if (reference?.used) throw new Error("این مورد به اطلاعات دیگری وابسته است و قابل حذف نیست.");
     }

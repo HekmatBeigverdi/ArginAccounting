@@ -293,6 +293,8 @@
 .company-workspace__status-switch input:focus-visible { outline: 2px solid var(--ui-focus-ring); outline-offset: 2px; }
 .company-workspace__status-switch strong { color: var(--ui-text); margin-right: auto; }
 .company-workspace__company-modal > .company-workspace__modal-actions { padding: var(--ui-space-2) var(--ui-space-3); border-top: 1px solid var(--ui-border); justify-content: flex-start; }
+@media (prefers-reduced-motion: reduce) { .company-workspace__delete-backdrop, .company-workspace__delete-dialog { animation: none; } }
+.company-workspace > .ui-feedback { margin-block-start: var(--ui-space-3); }
 .company-workspace__modal header { display: flex; justify-content: space-between; align-items: center; }
 .company-workspace__modal h3 { margin: 0; }
 .company-workspace__modal header button { border: 0; background: transparent; color: var(--ui-text); font-size: 1.5rem; cursor: pointer; }
