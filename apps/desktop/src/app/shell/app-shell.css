@@ -63,6 +63,7 @@
 }
 .app-shell__brand-copy span { color: #31556d; font-size: .72rem; line-height: 1.5; }
 .app-shell__brand-copy strong { color: #111719; font-size: 1.16rem; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+.app-shell__brand-copy .app-shell__active-company { display: block; overflow: hidden; color: #006b45; font-size: .7rem; font-weight: 800; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 
 .app-shell__nav {
   display: flex;

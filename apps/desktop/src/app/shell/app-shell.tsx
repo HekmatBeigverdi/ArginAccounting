@@ -221,13 +221,16 @@ export function AppShell() {
     <div className="app-shell" dir="rtl">
       <a className="app-shell__skip-link" href="#app-main-content">پرش به محتوای اصلی</a>
       <aside className="app-shell__sidebar" aria-label="نوار کناری برنامه">
-        <div className="app-shell__brand" aria-label="حسابداری آرگین">
+        <div className="app-shell__brand" aria-label={`حسابداری آرگین · شرکت فعال: ${context.activeCompany?.legalName ?? "انتخاب نشده"}`}>
           <img className="app-shell__brand-contour" src={brandContour} alt="" aria-hidden="true" />
           <span className="app-shell__brand-medallion"><img src={logoMedallion} alt="" aria-hidden="true" /></span>
           <img className="app-shell__brand-logo" src={officialArginLogo} alt="" aria-hidden="true" />
           <div className="app-shell__brand-copy">
             <span>نرم‌افزار</span>
             <strong>حسابداری آرگین</strong>
+            <small className="app-shell__active-company" title={context.activeCompany?.legalName ?? "شرکتی انتخاب نشده"}>
+              {context.activeCompany?.legalName ?? "شرکتی انتخاب نشده"}
+            </small>
           </div>
         </div>
 

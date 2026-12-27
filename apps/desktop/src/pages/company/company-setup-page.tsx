@@ -165,7 +165,7 @@ export function CompanySetupPage() {
   return (
     <Page className="company-workspace">
       <header className="company-workspace__header">
-        <div><h2>شرکت‌ها و شعب</h2><p>شرکت را انتخاب کنید تا شعب آن در ادامه نمایش داده شوند.</p></div>
+        <div><p>شرکت را انتخاب کنید تا شعب آن در ادامه نمایش داده شوند.</p></div>
         <Button type="button" variant="primary" onClick={() => setShowCreate((current) => !current)}>{showCreate ? "بازگشت به فهرست" : "تعریف شرکت جدید"}</Button>
       </header>
       {context.error ? <Feedback tone="error">{context.error}</Feedback> : null}

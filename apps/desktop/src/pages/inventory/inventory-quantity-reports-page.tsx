@@ -397,7 +397,6 @@ export function InventoryQuantityReportsPage() {
     <Page className="inventory-report-page" dir="rtl">
       <header className="inventory-report-page__header">
         <div>
-          <h2>گزارش‌های کمّی انبار</h2>
           <p>
             {
               "دید مدیریتی کالا، تفکیک محل نگهداری و کاردکس تعدادی؛ بدون ارزش‌گذاری ریالی."

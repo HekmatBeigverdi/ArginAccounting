@@ -89,7 +89,6 @@ export function FiscalYearsPage() {
       <header className="fiscal-workspace__header">
         <div>
           <p className="fiscal-workspace__eyebrow">مدیریت مالی</p>
-          <h2>سال‌ها و دوره‌های مالی</h2>
           <p>سال مالی شرکت فعال را انتخاب کنید، وضعیت و دوره‌های آن را ببینید یا سال مالی جدید تعریف کنید.</p>
         </div>
         <Button

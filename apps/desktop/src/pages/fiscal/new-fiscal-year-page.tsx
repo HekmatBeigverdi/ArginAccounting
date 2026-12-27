@@ -15,7 +15,6 @@ export function NewFiscalYearPage() {
       <header className="fiscal-workspace__header">
         <div>
           <p className="fiscal-workspace__eyebrow">مدیریت مالی</p>
-          <h2>ایجاد سال مالی</h2>
           <p>اطلاعات سال مالی را یک‌جا و با تاریخ هجری شمسی وارد کنید.</p>
         </div>
         <Link className="fiscal-workspace__back-link" to="/fiscal/years">

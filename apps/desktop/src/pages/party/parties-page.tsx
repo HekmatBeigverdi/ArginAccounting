@@ -566,7 +566,6 @@ export function PartiesPage() {
       <header className="parties-page__header">
         <div>
           <p className="parties-page__eyebrow">اطلاعات پایه / طرف حساب‌ها</p>
-          <h1>اشخاص</h1>
           <p>
             مدیریت یکپارچه اشخاص حقیقی و حقوقی با نقش مشتری و تأمین‌کننده
           </p>

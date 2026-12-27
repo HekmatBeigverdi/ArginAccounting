@@ -536,7 +536,6 @@ export function InventoryValuationWorkspacePage() {
     <Page className="valuation-page" dir="rtl">
       <header className="valuation-head">
         <div>
-          <h2>ارزش‌گذاری موجودی</h2>
           <p>ارزش ریالی، کاردکس مالی، FIFO، موارد حل‌نشده و تاریخچه سیاست.</p>
         </div>
         <div

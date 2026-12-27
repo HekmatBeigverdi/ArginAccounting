@@ -718,7 +718,6 @@ export function ProductsPage() {
       <header className="products-page__header">
         <div>
           <p className="products-page__eyebrow">اطلاعات پایه / کالا و خدمات</p>
-          <h1>کالاها و خدمات</h1>
           <p>
             تعریف و نگهداری مشخصات پایه، شناسه‌ها، واحد، مالیات و قابلیت‌های
             عملیاتی
