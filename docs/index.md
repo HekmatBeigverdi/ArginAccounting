@@ -289,7 +289,7 @@
 ## ui
 
 - [Confirmation Dialog Reference Pattern](ui/confirmation-dialog-pattern.md)
-- [Figma-Driven UI Redesign Roadmap](ui/figma-ui-redesign-roadmap.md)
+- [Figma UI Design Roadmap](ui/figma-ui-redesign-roadmap.md)
 - [Phase 14 — UI Architecture Audit](ui/phase-14-ui-architecture-audit.md)
 - [ArginAccounting UI Architecture](ui/UI_ARCHITECTURE.md)
 
