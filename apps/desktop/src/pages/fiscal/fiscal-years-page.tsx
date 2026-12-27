@@ -1,18 +1,31 @@
 import { useEffect, useState } from "react";
 
-import type { FiscalPeriod } from "@argin/fiscal";
-import { SqliteFiscalPeriodRepository } from "@argin/fiscal-tauri";
+import type { FiscalPeriod, FiscalYear } from "@argin/fiscal";
+import { SqliteFiscalPeriodRepository, SqliteFiscalYearRepository } from "@argin/fiscal-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useActiveContext } from "../../app/providers/active-context-provider";
 import { Badge } from "../../components/data-display";
+import { ConfirmationDialog } from "../../components/confirmation-dialog";
 import { Feedback } from "../../components/feedback";
 import { Button } from "../../components/forms";
 import { Card, Page, Panel } from "../../components/layout";
-import { formatJournalVoucherDate } from "../../features/accounting/journal-voucher-presenter";
+import { deleteFiscalYearIfUnused } from "../../composition/fiscal/delete-fiscal-year-if-unused";
 import { FiscalYearForm } from "../../features/fiscal/fiscal-year-form";
 
 import "./fiscal-workspace.css";
+
+const fiscalDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "UTC",
+});
+
+function formatFiscalDate(value: string): string {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) ? value : fiscalDateFormatter.format(date);
+}
 
 const yearStatusLabels = {
   draft: "پیش‌نویس",
@@ -45,6 +58,12 @@ export function FiscalYearsPage() {
   const [periods, setPeriods] = useState<readonly FiscalPeriod[]>([]);
   const [periodError, setPeriodError] = useState("");
   const [isLoadingPeriods, setIsLoadingPeriods] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<FiscalYear | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [currentTarget, setCurrentTarget] = useState<FiscalYear | null>(null);
+  const [currentError, setCurrentError] = useState("");
+  const [isSettingCurrent, setIsSettingCurrent] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
@@ -80,6 +99,58 @@ export function FiscalYearsPage() {
     setShowCreate(false);
   }
 
+  async function handleDeleteFiscalYear(): Promise<void> {
+    if (!deleteTarget) return;
+    setDeleteError("");
+    setIsDeleting(true);
+    try {
+      const database = await getDesktopDatabase();
+      const result = await deleteFiscalYearIfUnused(database, deleteTarget.id);
+      if (result === "has-invoices") {
+        setDeleteError("این سال مالی صورتحساب فروش یا خرید دارد و قابل حذف نیست.");
+        return;
+      }
+      if (result === "has-documents") {
+        setDeleteError("این سال مالی سند یا تنظیمات وابسته دارد و قابل حذف نیست.");
+        return;
+      }
+      if (result === "not-found") {
+        setDeleteError("سال مالی موردنظر پیدا نشد. فهرست را تازه‌سازی کنید.");
+        return;
+      }
+      setDeleteTarget(null);
+      await context.refresh();
+    } catch {
+      setDeleteError("حذف سال مالی با خطا مواجه شد.");
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  async function handleSetCurrentFiscalYear(): Promise<void> {
+    if (!currentTarget || !context.activeCompany) return;
+    setCurrentError("");
+    setIsSettingCurrent(true);
+    try {
+      const database = await getDesktopDatabase();
+      await database.transaction(async (session) => {
+        const repository = new SqliteFiscalYearRepository(session);
+        const year = await repository.findById(currentTarget.id);
+        if (!year || year.companyId !== context.activeCompany?.id) {
+          throw new Error("fiscal_year_not_found");
+        }
+        await repository.setCurrent(year.companyId, year.id);
+      });
+      await context.refresh();
+      context.setFiscalYearId(currentTarget.id);
+      setCurrentTarget(null);
+    } catch {
+      setCurrentError("تغییر سال مالی جاری با خطا مواجه شد.");
+    } finally {
+      setIsSettingCurrent(false);
+    }
+  }
+
   if (context.isLoading) {
     return <Page className="fiscal-workspace"><Panel>در حال دریافت اطلاعات سال‌های مالی...</Panel></Page>;
   }
@@ -97,7 +168,7 @@ export function FiscalYearsPage() {
           onClick={() => setShowCreate((value) => !value)}
           disabled={!context.activeCompany}
         >
-          {showCreate ? "بازگشت به فضای کاری" : "سال مالی جدید"}
+          {showCreate ? "بازگشت به سال مالی" : "سال مالی جدید"}
         </Button>
       </header>
 
@@ -166,12 +237,36 @@ export function FiscalYearsPage() {
                       <Badge tone={yearTone(context.activeFiscalYear.status)}>
                         {yearStatusLabels[context.activeFiscalYear.status]}
                       </Badge>
+                      {!context.activeFiscalYear.isCurrent ? (
+                        <Button
+                          type="button"
+                          compact
+                          variant="primary"
+                          onClick={() => {
+                            setCurrentError("");
+                            setCurrentTarget(context.activeFiscalYear);
+                          }}
+                        >
+                          جاری‌کردن سال مالی
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        compact
+                        variant="danger"
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteTarget(context.activeFiscalYear);
+                        }}
+                      >
+                        حذف سال مالی
+                      </Button>
                     </div>
                   </div>
                   <dl className="fiscal-workspace__facts">
                     <div><dt>کد</dt><dd dir="ltr">{context.activeFiscalYear.code}</dd></div>
-                    <div><dt>شروع</dt><dd>{formatJournalVoucherDate(context.activeFiscalYear.startDate)}</dd></div>
-                    <div><dt>پایان</dt><dd>{formatJournalVoucherDate(context.activeFiscalYear.endDate)}</dd></div>
+                    <div><dt>شروع</dt><dd>{formatFiscalDate(context.activeFiscalYear.startDate)}</dd></div>
+                    <div><dt>پایان</dt><dd>{formatFiscalDate(context.activeFiscalYear.endDate)}</dd></div>
                     <div><dt>تعداد دوره‌ها</dt><dd>{periods.length}</dd></div>
                   </dl>
                 </Card>
@@ -198,7 +293,7 @@ export function FiscalYearsPage() {
                             <span dir="ltr">{period.code}</span>
                           </div>
                           <div className="fiscal-workspace__period-range">
-                            {formatJournalVoucherDate(period.startDate)} تا {formatJournalVoucherDate(period.endDate)}
+                            {formatFiscalDate(period.startDate)} تا {formatFiscalDate(period.endDate)}
                           </div>
                           <Badge tone={periodTone(period.status)}>{periodStatusLabels[period.status]}</Badge>
                         </div>
@@ -212,6 +307,44 @@ export function FiscalYearsPage() {
             ) : null}
           </main>
         </div>
+      ) : null}
+      {deleteTarget ? (
+        <ConfirmationDialog
+          eyebrow="حذف سال مالی"
+          title={`حذف ${deleteTarget.title}؟`}
+          description="سال مالی و دوره‌های آن فقط در صورتی حذف می‌شوند که صورتحساب یا سند وابسته‌ای نداشته باشند. این عملیات برگشت‌پذیر نیست."
+          error={deleteError}
+          confirmLabel="حذف سال مالی"
+          busyLabel="در حال بررسی و حذف..."
+          busy={isDeleting}
+          onConfirm={() => void handleDeleteFiscalYear()}
+          onCancel={() => {
+            if (!isDeleting) {
+              setDeleteTarget(null);
+              setDeleteError("");
+            }
+          }}
+        />
+      ) : null}
+      {currentTarget ? (
+        <ConfirmationDialog
+          eyebrow="تغییر سال مالی جاری"
+          title={`سال مالی ${currentTarget.title} جاری شود؟`}
+          description="پس از تأیید، این سال مالی به‌عنوان سال جاری شرکت انتخاب می‌شود و وضعیت جاری از سال فعلی برداشته خواهد شد."
+          icon="calendar-check"
+          tone="info"
+          error={currentError}
+          confirmLabel="تأیید و جاری‌کردن"
+          busyLabel="در حال تغییر..."
+          busy={isSettingCurrent}
+          onConfirm={() => void handleSetCurrentFiscalYear()}
+          onCancel={() => {
+            if (!isSettingCurrent) {
+              setCurrentTarget(null);
+              setCurrentError("");
+            }
+          }}
+        />
       ) : null}
     </Page>
   );

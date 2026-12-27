@@ -15,8 +15,7 @@ import {
   Button,
   Field,
   Input,
-  PersianDatePicker,
-  Select
+  PersianDatePicker
 } from "../../components/forms";
 
 interface FiscalFormState {
@@ -131,24 +130,11 @@ export function FiscalYearForm({ companyId, onCreated }: FiscalYearFormProps) {
       </header>
 
       <div className="fiscal-form__grid">
-        <Field label="شرکت">
-          <Select
-            value={form.companyId}
-            onChange={(event) => updateField("companyId", event.target.value)}
-            disabled={Boolean(companyId)}
-          >
-            <option value="">انتخاب شرکت</option>
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>{company.legalName}</option>
-            ))}
-          </Select>
-        </Field>
-
         <Field label="کد سال مالی" hint="مثال: ۱۴۰۵">
           <Input value={form.code} inputMode="numeric" onChange={(event) => updateField("code", event.target.value)} />
         </Field>
 
-        <Field label="عنوان سال مالی" className="fiscal-form__field-wide">
+        <Field label="عنوان سال مالی">
           <Input value={form.title} onChange={(event) => updateField("title", event.target.value)} />
         </Field>
 
