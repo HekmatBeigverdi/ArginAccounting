@@ -15,10 +15,12 @@ test("desktop shell exposes keyboard landmarks and a skip target", () => {
   assert.match(shell, /href="#app-main-content"/u);
   assert.match(shell, /id="app-main-content"/u);
   assert.match(shell, /tabIndex=\{-1\}/u);
-  assert.match(shell, /aria-controls=\{controlledId\}/u);
-  assert.match(shell, /aria-expanded=\{!collapsed\}/u);
+  assert.match(shell, /aria-controls=\{`app-shell-nav-\$\{section\.key\}`\}/u);
+  assert.match(shell, /id=\{`app-shell-nav-\$\{section\.key\}`\}/u);
+  assert.match(shell, /aria-expanded=\{expanded\}/u);
   assert.match(shell, /aria-label="ناوبری اصلی"/u);
-  assert.match(shell, /aria-label="وضعیت برنامه"/u);
+  assert.match(shell, /inert=\{!expanded\}/u);
+  assert.match(shell, /aria-label="تنظیمات نمایش و زمینه فعال"/u);
 });
 
 test("focus visibility and reduced motion are shared cross-workspace contracts", () => {
@@ -38,7 +40,7 @@ test("RTL mixed content and dense surfaces remain locally contained", () => {
 
 test("supported narrow windows do not require page-level horizontal overflow", () => {
   assert.match(shellCss, /max-width: 100vw/u);
-  assert.match(shellCss, /overflow-x: clip/u);
+  assert.match(shellCss, /\.app-shell\s*\{[^}]*overflow: hidden/u);
   assert.match(shellCss, /@media \(max-width: 760px\)/u);
   assert.match(shellCss, /app-shell__main[^}]*max-width: 100%/u);
   assert.match(accessibilityCss, /max-height: calc\(100dvh - 1\.5rem\)/u);

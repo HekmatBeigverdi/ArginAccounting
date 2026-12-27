@@ -41,6 +41,7 @@ test("desktop uses the Argin custom frameless window chrome", () => {
 
 test("desktop capability grants only the required custom-window actions", () => {
   const permissions = new Set(capability.permissions ?? []);
+  assert.equal(permissions.has("core:window:allow-set-resizable"), true);
   assert.equal(permissions.has("core:window:allow-close"), true);
   assert.equal(permissions.has("core:window:allow-minimize"), true);
   assert.equal(permissions.has("core:window:allow-toggle-maximize"), true);

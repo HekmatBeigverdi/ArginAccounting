@@ -8,9 +8,9 @@ const shell = readFileSync(new URL("../src/app/shell/app-shell.tsx", import.meta
 const tokens = readFileSync(new URL("../src/styles/design-tokens.css", import.meta.url), "utf8");
 
 describe("Phase 14 global display density contract", () => {
-  it("supports compact, comfortable, and spacious with comfortable as default", () => {
+  it("supports compact, comfortable, and spacious with compact as default", () => {
     assert.ok(provider.includes('export type DisplayDensity = "compact" | "comfortable" | "spacious"'));
-    assert.ok(provider.includes('const DEFAULT_DENSITY: DisplayDensity = "comfortable"'));
+    assert.ok(provider.includes('const DEFAULT_DENSITY: DisplayDensity = "compact"'));
     assert.ok(tokens.includes(':root[data-density="compact"]'));
     assert.ok(tokens.includes(':root[data-density="comfortable"]'));
     assert.ok(tokens.includes(':root[data-density="spacious"]'));

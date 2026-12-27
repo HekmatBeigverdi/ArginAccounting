@@ -41,7 +41,8 @@ test("fiscal workspace presents supported year and period state", () => {
   assert.match(workspace, /periodStatusLabels/u);
   assert.match(workspace, /year\.isCurrent/u);
   assert.match(workspace, /period\.status/u);
-  assert.match(workspace, /formatJournalVoucherDate/u);
+  assert.match(workspace, /fa-IR-u-ca-persian/u);
+  assert.match(workspace, /formatFiscalDate\(period\.startDate\)/u);
 });
 
 test("fiscal creation uses shared Solar Hijri entry and existing application use case", () => {
@@ -68,7 +69,7 @@ test("shared Persian date picker preserves Gregorian ISO boundary", () => {
 
 test("new fiscal route uses a compact unified creation workspace", () => {
   assert.match(newPage, /fiscal-workspace__create-shell/u);
-  assert.match(newPage, /fiscal-workspace__context-strip/u);
+  assert.match(newPage, /companyId=\{context\.companyId \|\| undefined\}/u);
   assert.match(newPage, /<FiscalYearForm/u);
   assert.doesNotMatch(newPage, /fiscal-workspace__create-aside/u);
   assert.doesNotMatch(newPage, /temporary-page/u);

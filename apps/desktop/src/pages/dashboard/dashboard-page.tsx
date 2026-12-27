@@ -126,25 +126,23 @@ export function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
 
-    if (!context.companyId || !canViewJournals) {
+    if (!context.companyId || !context.fiscalYearId || !canViewJournals) {
       setRecentVouchers([]);
       setJournalError("");
       setIsLoadingJournals(false);
       return;
     }
 
+    setRecentVouchers([]);
     setIsLoadingJournals(true);
     setJournalError("");
-    const query = {
+    const request = journals.list({
+      fiscalYearId: context.fiscalYearId,
       companyId: context.companyId,
       ...(context.branchId ? { branchId: context.branchId } : {}),
       page: 1,
       pageSize: 3,
-    };
-    const request = context.fiscalYearId
-      ? journals.list({ ...query, fiscalYearId: context.fiscalYearId })
-        .then((page) => page.items.length > 0 ? page : journals.list(query))
-      : journals.list(query);
+    });
 
     void request
       .then((page) => {

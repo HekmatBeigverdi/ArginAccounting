@@ -29,16 +29,18 @@ test("dashboard contains no stale development or phase-status copy", () => {
 
 test("dashboard presents real active company branch and fiscal context", () => {
   assert.match(dashboard, /context\.activeCompany/u);
-  assert.match(dashboard, /context\.activeBranch/u);
+  assert.match(dashboard, /context\.branchId/u);
   assert.match(dashboard, /context\.activeFiscalYear/u);
-  assert.match(dashboard, /fiscalStatusLabels/u);
-  assert.match(dashboard, /formatJournalVoucherDate/u);
+  assert.match(dashboard, /journalVoucherStatusLabel/u);
+  assert.match(dashboard, /formatJournalRials\(voucher\.totalDebit\.amount\)/u);
 });
 
-test("dashboard uses existing journal read contracts for recent drafts", () => {
+test("dashboard uses existing journal read contracts for recent vouchers", () => {
   assert.match(dashboard, /journals\.list/u);
   assert.match(dashboard, /fiscalYearId:\s*context\.fiscalYearId/u);
-  assert.match(dashboard, /pageSize:\s*5/u);
+  assert.match(dashboard, /pageSize:\s*3/u);
+  assert.match(dashboard, /!context\.fiscalYearId \|\| !canViewJournals/u);
+  assert.equal(dashboard.match(/journals\.list\(/gu)?.length, 1);
   assert.match(dashboard, /accounting\.journal-vouchers\.view/u);
   assert.doesNotMatch(dashboard, /posting|finaliz|reversal|lockJournal/iu);
 });
@@ -48,7 +50,9 @@ test("dashboard has coherent empty states and implemented-module shortcuts", () 
   assert.match(dashboard, /سال مالی فعالی برای نمایش اسناد وجود ندارد/u);
   assert.match(dashboard, /هنوز سندی در این زمینه ثبت نشده است/u);
   assert.match(dashboard, /\/accounting\/journal-vouchers/u);
-  assert.match(dashboard, /\/accounting\/chart-of-accounts/u);
+  assert.match(dashboard, /\/accounting\/reports/u);
+  assert.match(dashboard, /\/sales\/documents/u);
+  assert.match(dashboard, /\/purchases\/documents/u);
   assert.match(dashboard, /\/company\/setup/u);
   assert.match(dashboard, /\/fiscal\/years/u);
 });
@@ -57,5 +61,5 @@ test("dashboard layout is responsive and token based", () => {
   assert.match(styles, /var\(--ui-/u);
   assert.match(styles, /@media \(max-width: 1050px\)/u);
   assert.match(styles, /@media \(max-width: 720px\)/u);
-  assert.match(styles, /\.dashboard-page__shortcut:focus-visible/u);
+  assert.match(styles, /\.dashboard-page__quick-action:focus-visible/u);
 });

@@ -15,7 +15,8 @@ import {
   Button,
   Field,
   Input,
-  PersianDatePicker
+  PersianDatePicker,
+  Select
 } from "../../components/forms";
 
 interface FiscalFormState {
@@ -70,12 +71,9 @@ export function FiscalYearForm({ companyId, onCreated }: FiscalYearFormProps) {
         setCompanies(records);
         setForm((current) => ({
           ...current,
-          companyId:
-            companyId && records.some((item) => item.id === companyId)
-              ? companyId
-              : records.some((item) => item.id === current.companyId)
-                ? current.companyId
-                : records[0]?.id ?? ""
+          companyId: companyId ?? (records.some((item) => item.id === current.companyId)
+            ? current.companyId
+            : "")
         }));
       })
       .catch(() => {
@@ -98,7 +96,7 @@ export function FiscalYearForm({ companyId, onCreated }: FiscalYearFormProps) {
       const database = await getDesktopDatabase();
       const unitOfWork = new SqliteFiscalUnitOfWork(database);
       const result = await createFiscalYear(unitOfWork, {
-        companyId: form.companyId,
+        companyId: companyId ?? form.companyId,
         code: form.code,
         title: form.title,
         startDate: form.startDate,
@@ -130,6 +128,14 @@ export function FiscalYearForm({ companyId, onCreated }: FiscalYearFormProps) {
       </header>
 
       <div className="fiscal-form__grid">
+        {!companyId && (
+          <Field label="شرکت">
+            <Select value={form.companyId} required onChange={(event) => updateField("companyId", event.target.value)}>
+              <option value="">انتخاب شرکت</option>
+              {companies.map((company) => <option key={company.id} value={company.id}>{company.legalName}</option>)}
+            </Select>
+          </Field>
+        )}
         <Field label="کد سال مالی" hint="مثال: ۱۴۰۵">
           <Input value={form.code} inputMode="numeric" onChange={(event) => updateField("code", event.target.value)} />
         </Field>

@@ -25,12 +25,13 @@ const styles = readFileSync(
 
 test("primary routes use the final application shell", () => {
   assert.match(router, /import \{ AppShell \}/u);
-  assert.match(router, /<Route element=\{<AppShell \/>\}>/u);
+  assert.match(router, /session \? <AppShell \/> : <Navigate to="\/login" replace \/>/u);
+  assert.match(router, /<Route element=\{<AuthenticatedAppShell \/>\}>/u);
   assert.doesNotMatch(router, /TemporaryAppShell/u);
 });
 
 test("shell exposes grouped collapsible permission-aware navigation", () => {
-  assert.match(shell, /collapsedGroups/u);
+  assert.match(shell, /setExpandedSection\(\(current\) => current === key \? null : key\)/u);
   assert.match(shell, /aria-expanded/u);
   assert.match(shell, /requiredPermission/u);
   assert.match(shell, /system\.full-access/u);
@@ -47,9 +48,9 @@ test("active context is loaded from persisted company branch and fiscal reposito
 
 test("shell context selectors contain no former hard-coded placeholder values", () => {
   assert.match(shell, /شرکت فعال/u);
-  assert.match(shell, /شعبه فعال/u);
-  assert.match(shell, /سال مالی فعال/u);
-  assert.doesNotMatch(shell, /انتخاب نشده/u);
+  assert.match(shell, /value=\{context\.branchId\}[^>]*onChange=.*context\.setBranchId/u);
+  assert.match(shell, /value=\{context\.fiscalYearId\}[^>]*onChange=.*context\.setFiscalYearId/u);
+  assert.match(shell, /value=\{context\.companyId\}[^>]*onChange=.*context\.setCompanyId/u);
   assert.doesNotMatch(shell, />مرکزی</u);
 });
 
