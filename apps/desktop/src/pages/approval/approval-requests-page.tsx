@@ -71,7 +71,6 @@ export function ApprovalRequestsPage() {
       <header className="governance-header">
         <div>
           <p className="governance-eyebrow">کنترل داخلی / گردش تأیید</p>
-          <h2>درخواست‌های تأیید</h2>
           <p>مشاهده، فیلتر و پیگیری درخواست‌های ثبت‌شده در گردش تأیید.</p>
         </div>
         <Badge tone="info" className="governance-count">{items.length.toLocaleString("fa-IR")} درخواست</Badge>

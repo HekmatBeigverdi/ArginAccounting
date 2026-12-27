@@ -1,5 +1,6 @@
 import {
   type FormEvent,
+  useEffect,
   useState
 } from "react";
 
@@ -70,7 +71,24 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
   const [form, setForm] = useState<FormState>(initialState);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const [errorToastClosing, setErrorToastClosing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!errors.length) return;
+    setErrorToastClosing(false);
+    const closeTimer = window.setTimeout(() => setErrorToastClosing(true), 5000);
+    const removeTimer = window.setTimeout(() => setErrors([]), 5300);
+    return () => {
+      window.clearTimeout(closeTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [errors]);
+
+  function dismissErrorToast(): void {
+    setErrorToastClosing(true);
+    window.setTimeout(() => setErrors([]), 300);
+  }
 
   function updateField(field: keyof FormState, value: string): void {
     setForm((current) => ({ ...current, [field]: value }));
@@ -263,9 +281,14 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
       </fieldset>
 
       {errors.length > 0 ? (
-        <Feedback tone="error">
+        <div className={`company-setup-form__error-toast${errorToastClosing ? " is-closing" : ""}`} role="alert" aria-live="assertive">
+          <Feedback tone="error">
+            <div className="company-setup-form__error-toast-content">
           {errors.map((error) => <div key={error}>{error}</div>)}
-        </Feedback>
+              <button type="button" aria-label="بستن پیام خطا" onClick={dismissErrorToast}>×</button>
+            </div>
+          </Feedback>
+        </div>
       ) : null}
       {message ? <Feedback tone="success">{message}</Feedback> : null}
 

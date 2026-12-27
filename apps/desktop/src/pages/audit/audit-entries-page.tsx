@@ -102,7 +102,6 @@ export function AuditEntriesPage() {
       <header className="governance-header">
         <div>
           <p className="governance-eyebrow">کنترل داخلی / ممیزی</p>
-          <h2>گزارش ممیزی</h2>
           <p>ردیابی رویدادهای ثبت‌شده توسط کاربران، سیستم و یکپارچه‌سازی‌ها.</p>
         </div>
         <Badge tone="info" className="governance-count">{totalCount.toLocaleString("fa-IR")} رویداد</Badge>

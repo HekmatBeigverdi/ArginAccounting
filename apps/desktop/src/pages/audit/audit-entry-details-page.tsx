@@ -83,7 +83,6 @@ export function AuditEntryDetailsPage() {
       <header className="governance-header">
         <div>
           <p className="governance-eyebrow">کنترل داخلی / جزئیات ممیزی</p>
-          <h2>جزئیات رویداد ممیزی</h2>
           <p dir="ltr">{entry.id}</p>
         </div>
         <div className="governance-header__actions">

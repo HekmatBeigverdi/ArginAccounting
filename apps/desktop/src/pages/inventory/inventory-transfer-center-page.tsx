@@ -242,7 +242,7 @@ export function InventoryTransferCenterPage() {
 
   return (
     <Page className="inventory-transfer-center" dir="rtl">
-      <header><h2>ورود، خروجی و چاپ انبار</h2><p>ورود فایل فقط پیش‌نویس ایجاد می‌کند؛ اثر موجودی تنها با مسیر ارسال، تأیید و قطعی‌کردن ایجاد می‌شود.</p></header>
+      <header><p>ورود فایل فقط پیش‌نویس ایجاد می‌کند؛ اثر موجودی تنها با مسیر ارسال، تأیید و قطعی‌کردن ایجاد می‌شود.</p></header>
       {error && <Feedback tone="error">{error}</Feedback>}
       {message && <Feedback tone="success">{message}</Feedback>}
 

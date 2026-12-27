@@ -301,7 +301,6 @@ export function PurchaseOperationalReportsPage() {
       <div className="purchase-reports" dir="rtl">
         <header className="purchase-reports__header">
           <div>
-            <h1>گزارش‌های خرید</h1>
             <p>
               گزارش‌های عملیاتی مبتنی بر اسناد، تطبیق رسید/فاکتور و وضعیت هزینه
               موجودی

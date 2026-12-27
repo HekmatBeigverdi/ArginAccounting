@@ -24,8 +24,8 @@ const styles = readFileSync(
 );
 
 test("company route is a management workspace rather than a create-only temporary page", () => {
-  assert.match(page, /شرکت‌ها و شعب/u);
-  assert.match(page, /context\.companies\.map/u);
+  assert.match(page, /فهرست شرکت‌ها/u);
+  assert.match(page, /context\.companies\.filter\([^\n]*companyStatusFilter[^\n]*\.map/u);
   assert.match(page, /context\.branches\.map/u);
   assert.match(page, /تعریف شرکت جدید/u);
   assert.doesNotMatch(page, /temporary-page/u);
@@ -33,7 +33,8 @@ test("company route is a management workspace rather than a create-only temporar
 
 test("company workspace uses active context and supported company application workflows", () => {
   assert.match(page, /useActiveContext/u);
-  assert.match(page, /updateCompanyActivityType/u);
+  assert.match(page, /await updateCompanyActivityType\(/u);
+  assert.match(page, /disabled=\{!canUpdateActivity\} value=\{activityType\}/u);
   assert.match(page, /addCompanyBranch/u);
   assert.match(page, /companyProfilePermissions\.updateActivityType/u);
   assert.match(page, /SqliteCompanyUnitOfWork/u);

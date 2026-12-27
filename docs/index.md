@@ -256,6 +256,11 @@
 - [Sales Security, Audit and Traceability](security/sales-security-audit.md)
 - [Security Model](security/security-model.md)
 
+## superpowers
+
+- [Figma Dashboard Implementation Plan](superpowers/plans/2026-11-24-dashboard-figma.md)
+- [Dashboard Figma implementation design](superpowers/specs/2026-11-24-dashboard-figma-design.md)
+
 ## tax
 
 - [Iranian Taxpayer System Integration Boundary](tax/integration-boundary.md)
@@ -283,6 +288,8 @@
 
 ## ui
 
+- [Confirmation Dialog Reference Pattern](ui/confirmation-dialog-pattern.md)
+- [Figma UI Design Roadmap](ui/figma-ui-redesign-roadmap.md)
 - [Phase 14 — UI Architecture Audit](ui/phase-14-ui-architecture-audit.md)
 - [ArginAccounting UI Architecture](ui/UI_ARCHITECTURE.md)
 

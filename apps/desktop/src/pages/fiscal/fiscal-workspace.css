@@ -1,6 +1,7 @@
 .fiscal-workspace {
   display: grid;
-  gap: var(--ui-space-5);
+  align-content: start;
+  gap: var(--ui-density-section-gap);
 }
 
 .fiscal-workspace__header,
@@ -9,11 +10,11 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ui-space-4);
+  gap: var(--ui-density-gap);
 }
 
 .fiscal-workspace__header {
-  padding: 0 var(--ui-space-1);
+  padding: 0 var(--ui-density-toolbar-padding);
 }
 
 .fiscal-workspace__header h2,
@@ -42,8 +43,8 @@
 .fiscal-workspace__back-link {
   display: inline-flex;
   align-items: center;
-  min-height: var(--ui-control-height);
-  padding: 0 var(--ui-space-3);
+  min-height: var(--ui-density-control-height);
+  padding: 0 var(--ui-density-panel-padding);
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
@@ -54,7 +55,7 @@
 .fiscal-workspace__layout {
   display: grid;
   grid-template-columns: minmax(16rem, 0.72fr) minmax(0, 1.65fr);
-  gap: var(--ui-space-4);
+  gap: var(--ui-density-section-gap);
   align-items: start;
 }
 
@@ -62,11 +63,14 @@
 .fiscal-workspace__details,
 .fiscal-workspace__periods {
   display: grid;
-  gap: var(--ui-space-3);
+  gap: var(--ui-density-gap);
 }
 
 .fiscal-workspace__years {
-  padding: var(--ui-space-4);
+  align-self: start;
+  align-content: start;
+  justify-items: stretch;
+  padding: var(--ui-density-panel-padding);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-lg);
   background: var(--ui-surface);
@@ -75,16 +79,17 @@
 
 .fiscal-workspace__year-list {
   display: grid;
-  gap: var(--ui-space-2);
+  align-content: start;
+  gap: var(--ui-density-toolbar-padding);
 }
 
 .fiscal-workspace__year {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ui-space-3);
+  gap: var(--ui-density-gap);
   width: 100%;
-  padding: var(--ui-space-3);
+  padding: var(--ui-density-toolbar-padding) var(--ui-density-panel-padding);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface);
@@ -187,44 +192,24 @@
 
 .fiscal-workspace--create {
   max-width: 70rem;
+  gap: var(--ui-density-gap);
 }
 
 .fiscal-workspace__create-shell {
   display: grid;
-  gap: var(--ui-space-4);
-}
-
-.fiscal-workspace__context-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-4);
-  padding: var(--ui-space-3) var(--ui-space-4);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-surface-subtle);
-}
-
-.fiscal-workspace__context-strip > div {
-  display: grid;
-  gap: 0.15rem;
-}
-
-.fiscal-workspace__context-strip span {
-  color: var(--ui-text-muted);
-  font-size: 0.78rem;
+  gap: var(--ui-density-gap);
 }
 
 .fiscal-workspace__create-panel {
-  padding: var(--ui-space-5);
-  border-top: 3px solid var(--ui-primary);
+  padding: var(--ui-density-panel-padding);
+  border-top: 2px solid var(--ui-primary);
   overflow: visible;
 }
 
 .fiscal-form {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
-  gap: var(--ui-space-5) !important;
+  gap: var(--ui-density-gap) !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -235,23 +220,24 @@
 .fiscal-form__header {
   display: flex;
   align-items: flex-start;
-  gap: var(--ui-space-3);
+  gap: var(--ui-density-gap);
   grid-column: auto !important;
-  padding-bottom: var(--ui-space-4);
+  padding-bottom: var(--ui-density-panel-padding);
   border-bottom: 1px solid var(--ui-border);
 }
 
 .fiscal-form__header h2 {
   margin: 0;
   text-align: right;
+  font-size: 1.25rem;
 }
 
 .fiscal-form__title-icon {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--ui-radius-pill);
   background: var(--ui-primary-soft);
   color: var(--ui-primary);
@@ -260,7 +246,7 @@
 .fiscal-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-4);
+  gap: var(--ui-density-gap);
   align-items: start;
 }
 
@@ -273,10 +259,17 @@
 .fiscal-form__grid .ui-input,
 .fiscal-form__grid .ui-select {
   width: 100%;
-  padding: 0.5rem 0.65rem;
+  min-height: var(--ui-density-control-height);
+  padding: var(--ui-density-cell-y) var(--ui-density-cell-x);
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-md);
   box-shadow: none;
+}
+
+.fiscal-form .ui-persian-date__popover {
+  z-index: 1600;
+  inset-block-start: auto;
+  inset-block-end: calc(100% + 0.4rem);
 }
 
 .fiscal-form__field-wide { grid-column: 1 / -1; }
@@ -284,22 +277,22 @@
 .fiscal-form__notice {
   display: flex;
   align-items: flex-start;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-3);
+  gap: var(--ui-density-gap);
+  padding: var(--ui-density-toolbar-padding);
   border: 1px solid #bfdbfe;
   border-radius: var(--ui-radius-md);
   background: var(--ui-info-soft);
   color: var(--ui-info);
 }
 
-.fiscal-form__notice p { margin: 0; line-height: 1.8; }
+.fiscal-form__notice p { margin: 0; line-height: 1.6; font-size: var(--ui-density-font-size); }
 
 .fiscal-form__check {
   display: flex !important;
   align-items: flex-start !important;
-  gap: var(--ui-space-2) !important;
+  gap: var(--ui-density-gap) !important;
   align-self: auto !important;
-  padding: var(--ui-space-3);
+  padding: var(--ui-density-panel-padding);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-surface-subtle);
@@ -321,9 +314,9 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--ui-space-3);
+  gap: var(--ui-density-gap);
   grid-column: auto !important;
-  padding-top: var(--ui-space-4);
+  padding-top: var(--ui-density-panel-padding);
   border-top: 1px solid var(--ui-border);
 }
 
@@ -332,8 +325,8 @@
   grid-column: auto !important;
   justify-self: auto !important;
   min-width: 8.5rem;
-  min-height: var(--ui-control-height);
-  padding: 0.5rem 0.85rem;
+  min-height: var(--ui-density-control-height);
+  padding: var(--ui-density-cell-y) var(--ui-density-panel-padding);
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-md);
   box-shadow: none;
@@ -355,8 +348,7 @@
 @media (max-width: 680px) {
   .fiscal-workspace__header,
   .fiscal-workspace__summary-title,
-  .fiscal-workspace__section-heading,
-  .fiscal-workspace__context-strip { flex-direction: column; align-items: stretch; }
+  .fiscal-workspace__section-heading { flex-direction: column; align-items: stretch; }
 
   .fiscal-form__grid,
   .fiscal-workspace__facts { grid-template-columns: 1fr; }

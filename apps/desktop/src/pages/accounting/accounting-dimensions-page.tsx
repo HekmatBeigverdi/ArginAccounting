@@ -433,7 +433,6 @@ export function AccountingDimensionsPage() {
           <p className="accounting-workspace__eyebrow">
             حسابداری / اطلاعات پایه
           </p>
-          <h1>ابعاد حسابداری</h1>
           <p>تعریف انواع بُعد، اعضای سلسله‌مراتبی و سیاست‌های تخصیص به حساب</p>
         </div>
         <Field label="شرکت" className="dimensions-company">

@@ -9,7 +9,6 @@ export function SystemDiagnosticsPage() {
       <header className="system-diagnostics__header">
         <div>
           <p className="system-diagnostics__eyebrow">مدیریت سیستم / زیرساخت</p>
-          <h1>وضعیت سیستم</h1>
           <p>وضعیت دیتابیس محلی و زیرساخت اجرای برنامه را بررسی کنید.</p>
         </div>
       </header>

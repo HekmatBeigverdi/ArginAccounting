@@ -29,6 +29,7 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
+import { IconActionButton } from "../../components/actions/icon-action-button";
 import { Field, Select } from "../../components/forms";
 import { Page } from "../../components/layout";
 import { createPersistentPartyAuditSink } from "./party-audit-sink";
@@ -565,7 +566,6 @@ export function PartiesPage() {
       <header className="parties-page__header">
         <div>
           <p className="parties-page__eyebrow">اطلاعات پایه / طرف حساب‌ها</p>
-          <h1>اشخاص</h1>
           <p>
             مدیریت یکپارچه اشخاص حقیقی و حقوقی با نقش مشتری و تأمین‌کننده
           </p>
@@ -687,6 +687,7 @@ export function PartiesPage() {
                     <th>نقش</th>
                     <th>تماس</th>
                     <th>وضعیت</th>
+                    <th>عملیات</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -718,6 +719,7 @@ export function PartiesPage() {
                           {item.status === "active" ? "فعال" : "غیرفعال"}
                         </span>
                       </td>
+                      <td><div className="ui-row-actions"><IconActionButton icon="view" label={`نمایش ${item.displayName}`} onClick={(event) => { event.stopPropagation(); setSelectedId(item.id); }} /></div></td>
                     </tr>
                   ))}
                 </tbody>
@@ -748,8 +750,8 @@ export function PartiesPage() {
                   <h2>{detail.displayName}</h2>
                 </div>
                 <div className="party-detail-panel__actions">
-                  <button type="button" className="party-button" onClick={startEdit} disabled={!can(partyPermissions.update)}>ویرایش</button>
-                  <button type="button" className="party-button" onClick={() => void toggleStatus()} disabled={saving || !can(partyPermissions.changeStatus)}>{detail.status === "active" ? "غیرفعال‌کردن" : "فعال‌کردن"}</button>
+                  <IconActionButton icon="edit" label="ویرایش شخص" onClick={startEdit} disabled={!can(partyPermissions.update)} />
+                  <IconActionButton icon={detail.status === "active" ? "archive" : "restore"} label={detail.status === "active" ? "غیرفعال‌کردن شخص" : "فعال‌کردن شخص"} onClick={() => void toggleStatus()} disabled={saving || !can(partyPermissions.changeStatus)} />
                 </div>
               </div>
 

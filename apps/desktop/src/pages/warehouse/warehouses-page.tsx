@@ -35,6 +35,7 @@ import { SqliteBranchRepository } from "@argin/company-tauri";
 import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
+import { IconActionButton } from "../../components/actions/icon-action-button";
 import { Page } from "../../components/layout";
 import { createPersistentWarehouseAuditSink } from "./warehouse-audit-sink";
 
@@ -1007,6 +1008,7 @@ export function WarehousesPage() {
                   <th>نوع</th>
                   <th>محدوده</th>
                   <th>وضعیت</th>
+                  <th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
@@ -1040,12 +1042,11 @@ export function WarehousesPage() {
                     <td>{kindLabels[item.kind]}</td>
                     <td>{scopeLabel(item.organizationalScope, branches)}</td>
                     <td>
-                      <span
-                        className={`warehouse-status warehouse-status--${item.status}`}
-                      >
+                      <span className={`warehouse-status warehouse-status--${item.status}`}>
                         {statusLabels[item.status]}
                       </span>
                     </td>
+                    <td><div className="ui-row-actions"><IconActionButton icon="view" label={`نمایش ${item.title}`} onClick={(event) => { event.stopPropagation(); setSelectedId(item.warehouseId); }} /></div></td>
                   </tr>
                 ))}
               </tbody>
@@ -1082,16 +1083,12 @@ export function WarehousesPage() {
                   <span dir="ltr">{detail.code}</span>
                 </div>
                 <div className="warehouse-detail__actions">
-                  <button
-                    type="button"
+                  <IconActionButton
+                    icon="edit"
+                    label="ویرایش انبار"
                     onClick={openEdit}
-                    disabled={
-                      detail.status === "archived" ||
-                      !can(warehousePermissions.update)
-                    }
-                  >
-                    ویرایش
-                  </button>
+                    disabled={detail.status === "archived" || !can(warehousePermissions.update)}
+                  />
                   {detail.status === "active" ? (
                     <button
                       type="button"
@@ -1142,21 +1139,17 @@ export function WarehousesPage() {
                       بایگانی
                     </button>
                   ) : null}
-                  <button
-                    className="warehouse-button--danger"
-                    type="button"
-                    onClick={() =>
-                      setConfirmation({
-                        title: "حذف انبار",
-                        message: `انبار «${detail.title}» حذف شود؟ این عملیات قابل بازگشت نیست و فقط برای انبار بدون ناحیه، موقعیت یا وابستگی مجاز است.`,
-                        confirmLabel: "تأیید حذف انبار",
-                        execute: deleteWarehouse,
-                      })
-                    }
+                  <IconActionButton
+                    icon="delete"
+                    label="حذف انبار"
+                    onClick={() => setConfirmation({
+                      title: "حذف انبار",
+                      message: `انبار «${detail.title}» حذف شود؟ این عملیات قابل بازگشت نیست و فقط برای انبار بدون ناحیه، موقعیت یا وابستگی مجاز است.`,
+                      confirmLabel: "تأیید حذف انبار",
+                      execute: deleteWarehouse,
+                    })}
                     disabled={saving || !can(warehousePermissions.delete)}
-                  >
-                    حذف
-                  </button>
+                  />
                 </div>
               </div>
               <dl className="warehouse-meta-grid">
