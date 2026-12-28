@@ -42,21 +42,21 @@
   --ui-page-max: 1440px;
   --ui-workspace-height: calc(100dvh - 10.5rem);
 
-  /* Compact density is the default across the workspace. */
-  --ui-control-height: 2.25rem;
-  --ui-control-height-compact: 2rem;
-  --ui-table-cell-x: 0.625rem;
-  --ui-table-cell-y: 0.45rem;
-  --ui-density-control-height: 2.25rem;
-  --ui-density-row-height: 2.125rem;
-  --ui-density-tree-row-height: 2.125rem;
-  --ui-density-cell-x: 0.625rem;
-  --ui-density-cell-y: 0.4rem;
-  --ui-density-gap: 0.625rem;
-  --ui-density-section-gap: 0.875rem;
-  --ui-density-panel-padding: 0.875rem;
-  --ui-density-toolbar-padding: 0.625rem;
-  --ui-density-font-size: 0.84rem;
+  /* Shared compact density defaults; feature pages use these tokens uniformly. */
+  --ui-control-height: 2rem;
+  --ui-control-height-compact: 1.75rem;
+  --ui-table-cell-x: 0.5rem;
+  --ui-table-cell-y: 0.3rem;
+  --ui-density-control-height: 2rem;
+  --ui-density-row-height: 1.875rem;
+  --ui-density-tree-row-height: 2rem;
+  --ui-density-cell-x: 0.5rem;
+  --ui-density-cell-y: 0.3rem;
+  --ui-density-gap: 0.5rem;
+  --ui-density-section-gap: 0.75rem;
+  --ui-density-panel-padding: 0.75rem;
+  --ui-density-toolbar-padding: 0.5rem;
+  --ui-density-font-size: 0.82rem;
 }
 
 :root[data-density="compact"] {

@@ -3,6 +3,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import "./searchable-dropdown.css";
 
 export type ButtonVariant = "default" | "primary" | "danger" | "ghost";
 
@@ -69,3 +70,5 @@ export {
   gregorianIsoToPersian,
   persianToGregorianIso,
 } from "./persian-date-picker";
+export { SearchableDropdown } from "./searchable-dropdown";
+export type { SearchableDropdownOption, SearchableDropdownProps } from "./searchable-dropdown";

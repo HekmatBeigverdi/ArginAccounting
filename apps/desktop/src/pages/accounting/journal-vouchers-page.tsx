@@ -5,6 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type {
   AccountingDimensionAssignment,
@@ -22,6 +23,10 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { PersianDatePicker } from "../../components/forms";
+import {
+  SearchableDropdown,
+  type SearchableDropdownOption,
+} from "../../components/forms/searchable-dropdown";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
 import type {
   JournalAccountOption,
@@ -80,11 +85,17 @@ const emptyDraft = (): VoucherDraft => ({
 });
 
 export function JournalVouchersPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isEditorRoute = searchParams.get("mode") === "new";
   const { journals } = useAccountingServices();
   const { session } = useAuthSession();
   const [companies, setCompanies] = useState<readonly Company[]>([]);
   const [companyId, setCompanyId] = useState("");
   const [items, setItems] = useState<readonly JournalVoucherListItemDto[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalItems, setTotalItems] = useState(0);
   const [selected, setSelected] = useState<JournalVoucherDto | null>(null);
   const [accounts, setAccounts] = useState<readonly JournalAccountOption[]>([]);
   const [branches, setBranches] = useState<readonly JournalBranchOption[]>([]);
@@ -92,6 +103,7 @@ export function JournalVouchersPage() {
   const [selectors, setSelectors] = useState<
     Record<string, AccountingDimensionSelectorModel>
   >({});
+  const [accountSearch, setAccountSearch] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -131,6 +143,8 @@ export function JournalVouchersPage() {
   const reloadList = useCallback(async () => {
     if (!companyId || !can(journalVoucherPermissions.view)) {
       setItems([]);
+      setTotalPages(0);
+      setTotalItems(0);
       return;
     }
     setBusy(true);
@@ -141,10 +155,12 @@ export function JournalVouchersPage() {
         ...(search.trim() ? { text: search.trim() } : {}),
         ...(dateFrom ? { dateFrom } : {}),
         ...(dateTo ? { dateTo } : {}),
-        page: 1,
-        pageSize: 100,
+        page: currentPage,
+        pageSize: 15,
       });
       setItems(result.items);
+      setTotalPages(result.totalPages);
+      setTotalItems(result.totalItems);
     } catch (reason) {
       showError(reason);
     } finally {
@@ -156,6 +172,7 @@ export function JournalVouchersPage() {
     companyId,
     dateFrom,
     dateTo,
+    currentPage,
     journals,
     search,
     showError,
@@ -184,7 +201,8 @@ export function JournalVouchersPage() {
     setDraft({ ...emptyDraft(), branchId: branches[0]?.id ?? "" });
     setMessage("");
     clearError();
-  }, [branches, clearError]);
+    navigate("/accounting/journal-vouchers?mode=new");
+  }, [branches, clearError, navigate]);
   const loadDimensionsForLine = useCallback(
     async (line: VoucherLineDraft, voucherDate = draft.voucherDate) => {
       if (!companyId || !line.accountId) return;
@@ -283,6 +301,7 @@ export function JournalVouchersPage() {
       });
       setSelected(null);
       setSelectors({});
+      navigate("/accounting/journal-vouchers?mode=new");
       for (const line of nextLines) {
         if (line.accountId) {
           await loadDimensionsForLine(line, selected.voucherDate);
@@ -345,6 +364,7 @@ export function JournalVouchersPage() {
       setDraft(emptyDraft());
       setSelectors({});
       await reloadList();
+      navigate("/accounting/journal-vouchers");
     } catch (reason) {
       showError(reason);
     } finally {
@@ -394,62 +414,49 @@ export function JournalVouchersPage() {
   return (
     <section className="accounting-workspace journal-page" lang="fa" dir="rtl">
       <header className="accounting-workspace__header journal-page__header">
-        <div>
+        {isEditorRoute && <div>
           <p className="accounting-workspace__eyebrow">
-            حسابداری / اسناد حسابداری
+            حسابداری / {isEditorRoute ? <><Link to="/accounting/journal-vouchers">اسناد حسابداری</Link> / ثبت سند</> : "اسناد حسابداری"}
           </p>
-          <h1>اسناد حسابداری</h1>
-          <p>ثبت، ویرایش و کنترل سند دوبل پیش‌نویس</p>
-        </div>
+          <h1>{isEditorRoute ? "ثبت سند حسابداری" : "اسناد حسابداری"}</h1>
+          <p>{isEditorRoute ? "ثبت یا ویرایش سند دوبل به‌صورت پیش‌نویس" : "فهرست و جست‌وجوی اسناد حسابداری"}</p>
+        </div>}
         <div className="journal-page__header-actions">
-          <button
+          {!isEditorRoute && <Link className="journal-button" to="/accounting/journal-vouchers/lifecycle">
+            چرخه عمر اسناد
+          </Link>}
+          {isEditorRoute && <Link className="journal-button" to="/accounting/journal-vouchers">بازگشت به فهرست</Link>}
+          {!isEditorRoute && <button
             type="button"
             onClick={() => void reloadList()}
             disabled={busy}
           >
             تازه‌سازی
-          </button>
-          <button
+          </button>}
+          {!isEditorRoute && <button
             className="journal-button journal-button--primary"
             type="button"
             disabled={!can(journalVoucherPermissions.create)}
             onClick={startNew}
           >
             + سند جدید
-          </button>
+          </button>}
         </div>
       </header>
-      <section className="journal-searchbar" aria-label="جستجوی اسناد">
-        <label>
-          شرکت
-          <select
-            value={companyId}
-            onChange={(event) => {
-              setCompanyId(event.target.value);
-              setSelected(null);
-              startNew();
-            }}
-          >
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>
-                {company.legalName}
-              </option>
-            ))}
-          </select>
-        </label>
+      {!isEditorRoute && <section className="journal-searchbar" aria-label="جستجوی اسناد">
         <label className="journal-searchbar__text">
           جست‌وجو
           <input
             value={search}
             placeholder="شماره، مرجع یا شرح سند"
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }}
           />
         </label>
         <label>
           از تاریخ
           <PersianDatePicker
             value={dateFrom}
-            onChange={setDateFrom}
+            onChange={(value) => { setDateFrom(value); setCurrentPage(1); }}
             ariaLabel="از تاریخ"
             placeholder="از تاریخ شمسی"
           />
@@ -458,7 +465,7 @@ export function JournalVouchersPage() {
           تا تاریخ
           <PersianDatePicker
             value={dateTo}
-            onChange={setDateTo}
+            onChange={(value) => { setDateTo(value); setCurrentPage(1); }}
             ariaLabel="تا تاریخ"
             placeholder="تا تاریخ شمسی"
           />
@@ -466,7 +473,7 @@ export function JournalVouchersPage() {
         <button type="button" onClick={() => void reloadList()} disabled={busy}>
           جست‌وجو
         </button>
-      </section>
+      </section>}
       {companies.length === 0 && !busy && (
         <p className="journal-notice">ابتدا یک شرکت و سال مالی ایجاد کنید.</p>
       )}
@@ -486,62 +493,67 @@ export function JournalVouchersPage() {
           {message}
         </p>
       )}
-      <div className="journal-layout">
+      <div className={`journal-layout${isEditorRoute ? " journal-layout--editor" : " journal-layout--list"}`}>
+        {!isEditorRoute && <>
         <aside className="journal-list-card">
           <div className="journal-card-title">
             <div>
-              <h2>فهرست اسناد</h2>
               <small>آخرین اسناد شرکت جاری</small>
             </div>
             <span className="journal-count-badge">
               {items.length.toLocaleString("fa-IR")}
             </span>
           </div>
-          <div className="journal-list">
+          <div className="journal-table-wrap journal-voucher-list-wrap">
+            <table className="journal-table journal-voucher-list ui-compact-table">
+              <thead>
+                <tr>
+                  <th>شماره سند</th>
+                  <th>تاریخ</th>
+                  <th>شرح</th>
+                  <th>جمع بدهکار</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
             {items.map((item) => (
-              <button
-                type="button"
-                className="journal-list__item"
-                key={item.id}
-                onClick={() => void openVoucher(item.id)}
-              >
-                <span className="journal-list__number">
-                  <b dir="ltr">{item.number}</b>
-                  <small>{formatJournalVoucherDate(item.voucherDate)}</small>
-                </span>
-                <span>{item.description || item.reference || "بدون شرح"}</span>
-                <strong>{formatJournalRials(item.totalDebit.amount)}</strong>
-              </button>
+              <tr key={item.id}>
+                <td><b dir="ltr">{item.number}</b></td>
+                <td>{formatJournalVoucherDate(item.voucherDate)}</td>
+                <td>{item.description || item.reference || "بدون شرح"}</td>
+                <td>{formatJournalRials(item.totalDebit.amount)}</td>
+                <td className="journal-voucher-list__action">
+                  <button
+                    type="button"
+                    className="journal-voucher-list__view"
+                    aria-label={`نمایش سند ${item.number}`}
+                    title="نمایش اطلاعات سند"
+                    disabled={busy}
+                    onClick={() => void openVoucher(item.id)}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                      <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" strokeWidth="1.8" />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
             ))}
-            {items.length === 0 && (
-              <p className="journal-empty">سندی برای نمایش وجود ندارد.</p>
-            )}
+                {items.length === 0 && <tr><td className="journal-empty" colSpan={5}>سندی برای نمایش وجود ندارد.</td></tr>}
+              </tbody>
+            </table>
           </div>
+          <footer className="journal-voucher-pagination" aria-label="صفحه‌بندی اسناد">
+            <span>نمایش {items.length.toLocaleString("fa-IR")} از {totalItems.toLocaleString("fa-IR")} سند</span>
+            <div>
+              <button type="button" disabled={busy || currentPage <= 1} onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}>قبلی</button>
+              <span>صفحهٔ {currentPage.toLocaleString("fa-IR")} از {Math.max(totalPages, 1).toLocaleString("fa-IR")}</span>
+              <button type="button" disabled={busy || totalPages === 0 || currentPage >= totalPages} onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}>بعدی</button>
+            </div>
+          </footer>
         </aside>
-        <main className="journal-workspace">
-          {selected ? (
-            <VoucherDetail
-              voucher={selected}
-              companyName={
-                companies.find((company) => company.id === selected.companyId)?.legalName ??
-                selected.companyId
-              }
-              branchName={
-                selected.branchId
-                  ? (() => {
-                      const branch = branches.find((item) => item.id === selected.branchId);
-                      return branch ? `${branch.code} — ${branch.name}` : selected.branchId;
-                    })()
-                  : "بدون شعبه"
-              }
-              accounts={accounts}
-              canEdit={can(journalVoucherPermissions.updateDraft) && selected.sourceType === "manual"}
-              canDelete={can(journalVoucherPermissions.deleteDraft) && selected.sourceType === "manual"}
-              onEdit={() => void startEdit()}
-              onDelete={() => void removeSelected()}
-              onClose={() => setSelected(null)}
-            />
-          ) : (
+        </>}
+        {isEditorRoute && <main className="journal-workspace">
             <form
               className="journal-editor"
               onSubmit={(event) => void submit(event)}
@@ -693,14 +705,29 @@ export function JournalVouchersPage() {
                             {(index + 1).toLocaleString("fa-IR")}
                           </td>
                           <td>
-                            <select
-                              value={line.accountId}
-                              onChange={(event) => {
-                                const accountId = event.target.value;
+                            <SearchableDropdown<SearchableDropdownOption>
+                              label="حساب معین"
+                              placeholder="جست‌وجوی کد یا نام حساب…"
+                              emptyText="حسابی با این مشخصات پیدا نشد."
+                              value={accounts.find((account) => account.id === line.accountId)
+                                ? {
+                                    id: line.accountId,
+                                    label: `${accounts.find((account) => account.id === line.accountId)?.code} — ${accounts.find((account) => account.id === line.accountId)?.name}`,
+                                  }
+                                : null}
+                              search={accountSearch[line.key] ?? ""}
+                              options={accounts.map((account) => ({
+                                id: account.id,
+                                label: `${account.code} — ${account.name}`,
+                              }))}
+                              onSearchChange={(search) => setAccountSearch((current) => ({ ...current, [line.key]: search }))}
+                              onChange={(option) => {
+                                const accountId = option?.id ?? "";
                                 updateLine(line.key, {
                                   accountId,
                                   assignments: [],
                                 });
+                                setAccountSearch((current) => ({ ...current, [line.key]: "" }));
                                 if (accountId)
                                   void loadDimensionsForLine({
                                     ...line,
@@ -708,14 +735,7 @@ export function JournalVouchersPage() {
                                     assignments: [],
                                   });
                               }}
-                            >
-                              <option value="">انتخاب حساب</option>
-                              {accounts.map((account) => (
-                                <option key={account.id} value={account.id}>
-                                  {account.code} — {account.name}
-                                </option>
-                              ))}
-                            </select>
+                            />
                           </td>
                           <td>
                             <input
@@ -846,9 +866,33 @@ export function JournalVouchersPage() {
                 </div>
               </footer>
             </form>
-          )}
         </main>
+        }
       </div>
+      {selected && !isEditorRoute && (
+        <div
+          className="journal-voucher-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelected(null);
+          }}
+        >
+          <section className="journal-voucher-modal" role="dialog" aria-modal="true" aria-labelledby="journal-voucher-modal-title">
+            <h2 id="journal-voucher-modal-title" className="journal-voucher-modal__sr-only">اطلاعات سند {selected.number}</h2>
+            <VoucherDetail
+              voucher={selected}
+              companyName={companies.find((company) => company.id === selected.companyId)?.legalName ?? selected.companyId}
+              branchName={selected.branchId ? (() => { const branch = branches.find((item) => item.id === selected.branchId); return branch ? `${branch.code} — ${branch.name}` : selected.branchId; })() : "بدون شعبه"}
+              accounts={accounts}
+              canEdit={can(journalVoucherPermissions.updateDraft) && selected.sourceType === "manual"}
+              canDelete={can(journalVoucherPermissions.deleteDraft) && selected.sourceType === "manual"}
+              onEdit={() => void startEdit()}
+              onDelete={() => void removeSelected()}
+              onClose={() => setSelected(null)}
+            />
+          </section>
+        </div>
+      )}
     </section>
   );
 }

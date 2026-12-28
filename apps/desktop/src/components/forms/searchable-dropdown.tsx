@@ -16,7 +16,7 @@ export interface SearchableDropdownOption {
   readonly meta?: string;
 }
 
-interface Props<T extends SearchableDropdownOption> {
+export interface SearchableDropdownProps<T extends SearchableDropdownOption> {
   value: T | null;
   options: readonly T[];
   search: string;
@@ -73,7 +73,7 @@ export function SearchableDropdown<T extends SearchableDropdownOption>({
   allowClear = true,
   renderOption,
   portalTarget: customPortalTarget,
-}: Props<T>) {
+}: SearchableDropdownProps<T>) {
   const controlId = useId();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);

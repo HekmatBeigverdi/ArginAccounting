@@ -18,11 +18,6 @@
 .journal-lifecycle-overview__header h2,
 .journal-lifecycle-overview__header p { margin: 0; }
 .journal-lifecycle-overview__header h2 { font-size: 1rem; }
-.journal-lifecycle-overview__header p:not(.journal-lifecycle-overview__eyebrow) {
-  margin-block-start: 3px;
-  font-size: .78rem;
-  color: var(--color-text-muted, #667085);
-}
 
 .journal-lifecycle-overview__eyebrow {
   margin-block-end: 2px !important;
@@ -36,9 +31,6 @@
   align-items: end;
   gap: 8px;
 }
-.journal-lifecycle-overview__filters label { display: grid; gap: 3px; font-size: .75rem; }
-.journal-lifecycle-overview__filters select,
-.journal-lifecycle-overview__filters button { min-height: 30px; }
 
 .journal-lifecycle-overview__table-wrap { overflow-x: auto; }
 .journal-lifecycle-overview__table {

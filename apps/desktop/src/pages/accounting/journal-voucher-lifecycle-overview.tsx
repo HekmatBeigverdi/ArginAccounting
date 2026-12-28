@@ -6,7 +6,6 @@ import type {
   JournalVoucherLifecycleDto,
   JournalVoucherListItemDto,
 } from "@argin/accounting/journal";
-import type { Company } from "@argin/company";
 import { SqliteCompanyRepository } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
@@ -41,7 +40,6 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function JournalVoucherLifecycleOverview() {
   const { journals, journalLifecycle } = useAccountingServices();
   const { session } = useAuthSession();
-  const [companies, setCompanies] = useState<readonly Company[]>([]);
   const [companyId, setCompanyId] = useState("");
   const [rows, setRows] = useState<readonly LifecycleRow[]>([]);
   const [busy, setBusy] = useState(false);
@@ -66,7 +64,6 @@ export function JournalVoucherLifecycleOverview() {
     void getDesktopDatabase()
       .then((database) => new SqliteCompanyRepository(database).findAll())
       .then((values) => {
-        setCompanies(values);
         setCompanyId((current) => current || values[0]?.id || "");
       })
       .catch((reason: unknown) => showFailure(reason, "load companies"));
@@ -333,21 +330,11 @@ export function JournalVoucherLifecycleOverview() {
         <div>
           <p className="journal-lifecycle-overview__eyebrow">چرخه عمر سند</p>
           <h2 id="journal-lifecycle-title">وضعیت، تأیید، ثبت نهایی و رهگیری</h2>
-          <p>
-            عملیات چرخه عمر از Application اجرا می‌شوند و پس از هر عملیات، وضعیت و شواهد دوباره از پایگاه داده خوانده می‌شوند.
-          </p>
         </div>
         <div className="journal-lifecycle-overview__filters">
-          <label>
-            شرکت
-            <select value={companyId} onChange={(event) => setCompanyId(event.target.value)}>
-              {companies.map((company) => (
-                <option key={company.id} value={company.id}>{company.legalName}</option>
-              ))}
-            </select>
-          </label>
-          <button type="button" disabled={busy} onClick={() => void load()}>
-            {busy ? "در حال تازه‌سازی…" : "تازه‌سازی وضعیت"}
+          <Link to="/accounting/journal-vouchers">بازگشت به اسناد حسابداری</Link>
+          <button className="ui-button ui-button--compact" type="button" disabled={busy} onClick={() => void load()}>
+            {busy ? "در حال تازه‌سازی…" : "تازه‌سازی"}
           </button>
         </div>
       </div>

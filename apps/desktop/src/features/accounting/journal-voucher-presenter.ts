@@ -5,7 +5,7 @@ import {
   type JournalVoucherStatus,
 } from "@argin/accounting/journal";
 
-const persianDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-latn", {
+const persianDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
