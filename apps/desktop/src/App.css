@@ -140,6 +140,9 @@ h1, h2, h3, h4 { text-align: start; }
 .app-shell__main table th,
 .app-shell__main table td { padding: var(--ui-density-cell-y) var(--ui-density-cell-x); vertical-align: middle; }
 .app-shell__main table tbody tr:hover { background: var(--ui-primary-soft); }
+.ui-compact-table { font-size: var(--ui-density-font-size); }
+.ui-compact-table th,
+.ui-compact-table td { height: var(--ui-density-row-height); padding: var(--ui-density-cell-y) var(--ui-density-cell-x); }
 .app-shell__main :where(.party-toolbar, .product-toolbar, .warehouse-toolbar, .dimensions-toolbar, .inventory-workspace__toolbar, .sales-workspace__toolbar, .purchase-workspace__toolbar) { gap: var(--ui-density-gap); }
 .app-shell__main :where(.party-toolbar, .product-toolbar, .warehouse-toolbar, .dimensions-toolbar) :where(input, select) { min-height: var(--ui-density-control-height); }
 .ui-icon-action { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 2rem; height: 2rem; padding: .35rem; border: 1px solid transparent; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-text-muted); cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }

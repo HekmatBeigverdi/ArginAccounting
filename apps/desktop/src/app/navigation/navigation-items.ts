@@ -23,6 +23,7 @@ export const navigationItems: NavigationItem[] = [
   { label: "اسناد فروش", path: "/sales/documents", group: "فروش", requiredPermission: "sales.documents.view" },
   { label: "سال‌های مالی", path: "/fiscal/years", group: "مدیریت مالی" },
   { label: "اسناد حسابداری", path: "/accounting/journal-vouchers", group: "حسابداری", requiredPermission: "accounting.journal-vouchers.view" },
+  { label: "چرخه عمر اسناد", path: "/accounting/journal-vouchers/lifecycle", group: "حسابداری", requiredPermission: "accounting.journal-vouchers.view" },
   { label: "گزارش‌های حسابداری", path: "/accounting/reports", group: "حسابداری", requiredAnyPermissions: ["accounting.reports.trial-balance.view", "accounting.reports.general-ledger.view", "accounting.reports.subsidiary-ledger.view", "accounting.reports.journal.view", "accounting.reports.dimensions.view"] },
   { label: "کدینگ حساب‌ها", path: "/accounting/chart-of-accounts", group: "حسابداری", requiredPermission: "accounting.chart-of-accounts.view" },
   { label: "ابعاد حسابداری", path: "/accounting/dimensions", group: "حسابداری", requiredPermission: "accounting.dimensions.view" },

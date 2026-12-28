@@ -239,7 +239,7 @@ export function ApprovalRequestDetailsPage() {
   const canComment = hasPermission("approval.requests.comment");
 
   return (
-    <Page className="governance-page">
+    <Page className={`governance-page${journalRequest ? " governance-page--compact" : ""}`}>
       <header className="governance-header">
         <div>
           <p className="governance-eyebrow">کنترل داخلی / جزئیات گردش تأیید</p>
@@ -248,7 +248,10 @@ export function ApprovalRequestDetailsPage() {
         </div>
         <div className="governance-header__actions">
           <Badge tone={statusTone(request.status)}>{statusLabels[request.status]}</Badge>
-          <Link className="governance-back-link" to="/approval/requests">
+          <Link
+            className="governance-back-link"
+            to={journalRequest ? "/accounting/journal-vouchers/lifecycle" : "/approval/requests"}
+          >
             بازگشت به فهرست
           </Link>
         </div>
@@ -295,7 +298,7 @@ export function ApprovalRequestDetailsPage() {
           ) : null}
           <Field label="توضیح یا یادداشت">
             <Textarea
-              rows={5}
+              rows={3}
               value={comment}
               disabled={isSubmitting}
               onChange={(event) => setComment(event.target.value)}

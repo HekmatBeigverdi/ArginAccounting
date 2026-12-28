@@ -78,6 +78,7 @@ function RoutedAppContent() {
           <Route path="/audit/entries" element={<AuditEntriesPage />} />
           <Route path="/audit/entries/:id" element={<AuditEntryDetailsPage />} />
           <Route path="/accounting/journal-vouchers" element={<JournalVouchersRoute />} />
+          <Route path="/accounting/journal-vouchers/lifecycle" element={<JournalVouchersRoute />} />
           <Route path="/accounting/reports" element={<AccountingReportsPage />} />
           <Route path="/accounting/chart-of-accounts" element={<ChartOfAccountsPage />} />
           <Route path="/accounting/dimensions" element={<AccountingDimensionsPage />} />
