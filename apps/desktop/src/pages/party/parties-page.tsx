@@ -30,6 +30,7 @@ import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
 import { IconActionButton } from "../../components/actions/icon-action-button";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Field, Select } from "../../components/forms";
 import { Page } from "../../components/layout";
 import { createPersistentPartyAuditSink } from "./party-audit-sink";
@@ -37,6 +38,7 @@ import { getPartyErrorMessage } from "./party-error-presenter";
 import { PartyImportDialog } from "./party-import-dialog";
 
 import "./parties-page.css";
+import "../../components/forms/basic-info-dialog.css";
 
 type Classification = "natural-person" | "legal-entity";
 type ClassificationFilter = "all" | Classification;
@@ -652,14 +654,10 @@ export function PartiesPage() {
             <option value="supplier">تأمین‌کننده</option>
           </select>
         </label>
-        <button
-          className="party-button"
-          type="button"
+        <RefreshButton
           onClick={() => void reload()}
-          disabled={loading}
-        >
-          تازه‌سازی
-        </button>
+          busy={loading}
+        />
       </section>
 
       <div className="parties-layout">
@@ -795,13 +793,13 @@ export function PartiesPage() {
 
       {formOpen && (
         <div className="party-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setFormOpen(false); }}>
-          <section className="party-dialog" role="dialog" aria-modal="true" aria-labelledby="party-form-title">
+          <section className="party-dialog basic-info-dialog" role="dialog" aria-modal="true" aria-labelledby="party-form-title">
             <header>
               <div><p className="parties-page__eyebrow">اطلاعات پایه</p><h2 id="party-form-title">{detail ? "ویرایش شخص" : "شخص جدید"}</h2></div>
               <button className="party-dialog__close" type="button" onClick={() => setFormOpen(false)} disabled={saving} aria-label="بستن">×</button>
             </header>
             <form onSubmit={(event) => void submit(event)}>
-              <div className="party-form-grid">
+              <div className="party-form-grid basic-info-form-grid">
                 <Field label="نوع شخص"><Select value={draft.classification} disabled={detail !== null} onChange={(event) => setDraft((value) => ({ ...value, classification: event.target.value as Classification }))}><option value="natural-person">حقیقی</option><option value="legal-entity">حقوقی</option></Select></Field>
                 <Field label="کد شخص"><input autoFocus value={draft.code} required disabled={detail !== null} onChange={(event) => setDraft((value) => ({ ...value, code: event.target.value }))} /></Field>
                 {draft.classification === "natural-person" ? (

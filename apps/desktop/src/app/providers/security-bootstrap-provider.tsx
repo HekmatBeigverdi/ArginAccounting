@@ -16,6 +16,8 @@ import {
   getDesktopDatabase
 } from "@argin/database-tauri";
 
+import { RefreshButton } from "../../components/actions/refresh-button";
+
 type BootstrapStatus =
   | "loading"
   | "ready"
@@ -93,14 +95,12 @@ export function SecurityBootstrapProvider({
 
           <p>{errorMessage}</p>
 
-          <button
-            type="button"
+          <RefreshButton
+            label="تلاش مجدد"
             onClick={() => {
               window.location.reload();
             }}
-          >
-            تلاش مجدد
-          </button>
+          />
         </section>
       </main>
     );

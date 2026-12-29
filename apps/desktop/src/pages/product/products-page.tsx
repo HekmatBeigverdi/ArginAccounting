@@ -33,6 +33,7 @@ import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
 import { IconActionButton } from "../../components/actions/icon-action-button";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Page } from "../../components/layout";
 import { createPersistentProductAuditSink } from "./product-audit-sink";
 import { getProductErrorMessage } from "./product-error-presenter";
@@ -43,6 +44,7 @@ import {
 
 import "./products-page.css";
 import "./products-page-validation.css";
+import "../../components/forms/basic-info-dialog.css";
 
 type KindFilter = "all" | ProductKind;
 type StatusFilter = "all" | "active" | "inactive";
@@ -784,14 +786,10 @@ export function ProductsPage() {
             <option value="inactive">غیرفعال</option>
           </select>
         </label>
-        <button
-          className="product-button"
-          type="button"
+        <RefreshButton
           onClick={() => void reload()}
-          disabled={loading}
-        >
-          تازه‌سازی
-        </button>
+          busy={loading}
+        />
       </section>
 
       <div className="products-layout">
@@ -808,7 +806,7 @@ export function ProductsPage() {
           ) : (
             <div className="product-table-wrap">
               <table className="product-table">
-                <caption className="sr-only">
+                <caption className="product-table__caption">
                   فهرست کالاها و خدمات شرکت فعال
                 </caption>
                 <thead>
@@ -1008,7 +1006,7 @@ export function ProductsPage() {
           }}
         >
           <section
-            className="product-dialog"
+            className="product-dialog basic-info-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-form-title"
@@ -1034,7 +1032,7 @@ export function ProductsPage() {
               <div className="product-form-scroll">
                 <fieldset>
                   <legend>هویت و طبقه‌بندی</legend>
-                  <div className="product-form-grid">
+                  <div className="product-form-grid basic-info-form-grid">
                     <label>
                       <HelpLabel help="نوع رکورد را مشخص می‌کند. نوع کالا/خدمت پس از ایجاد قابل تغییر نیست.">
                         نوع
@@ -1137,7 +1135,7 @@ export function ProductsPage() {
 
                 <fieldset>
                   <legend>شناسه‌ها</legend>
-                  <div className="product-form-grid">
+                  <div className="product-form-grid basic-info-form-grid">
                     <label className={fieldClass(fieldErrors, "sku")}>
                       <HelpLabel help="شناسه تجاری داخلی یا SKU است و برای جستجو و تطبیق استفاده می‌شود.">
                         SKU
@@ -1223,7 +1221,7 @@ export function ProductsPage() {
 
                 <fieldset>
                   <legend>واحد پایه</legend>
-                  <div className="product-form-grid">
+                  <div className="product-form-grid basic-info-form-grid">
                     <label
                       className={`product-form-grid__wide ${fieldClass(fieldErrors, "unit") ?? ""}`}
                     >
@@ -1288,7 +1286,7 @@ export function ProductsPage() {
 
                 <fieldset>
                   <legend>تجاری و مالیاتی</legend>
-                  <div className="product-form-grid">
+                  <div className="product-form-grid basic-info-form-grid">
                     <label className={fieldClass(fieldErrors, "brand")}>
                       <HelpLabel help="برند یا نام تجاری کالا/خدمت؛ اختیاری و برای جستجو و گزارش‌گیری مفید است.">
                         برند
@@ -1409,7 +1407,7 @@ export function ProductsPage() {
 
                 <fieldset>
                   <legend>ویژگی‌های عملیاتی</legend>
-                  <div className="product-form-grid product-form-grid--checks">
+                  <div className="product-form-grid product-form-grid--checks basic-info-form-grid">
                     <label
                       className={`product-check ${fieldClass(fieldErrors, "stockTracking") ?? ""}`}
                     >

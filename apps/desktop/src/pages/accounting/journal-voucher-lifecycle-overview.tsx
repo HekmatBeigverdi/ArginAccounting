@@ -10,6 +10,7 @@ import { SqliteCompanyRepository } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useAuthSession } from "../../app/providers/auth-session-provider";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { PersianDatePicker } from "../../components/forms";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
 import { formatJournalVoucherDate } from "../../features/accounting/journal-voucher-presenter";
@@ -333,9 +334,7 @@ export function JournalVoucherLifecycleOverview() {
         </div>
         <div className="journal-lifecycle-overview__filters">
           <Link to="/accounting/journal-vouchers">بازگشت به اسناد حسابداری</Link>
-          <button className="ui-button ui-button--compact" type="button" disabled={busy} onClick={() => void load()}>
-            {busy ? "در حال تازه‌سازی…" : "تازه‌سازی"}
-          </button>
+          <RefreshButton busy={busy} onClick={() => void load()} />
         </div>
       </div>
 

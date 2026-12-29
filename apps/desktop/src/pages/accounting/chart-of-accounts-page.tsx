@@ -23,6 +23,8 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Badge } from "../../components/data-display";
 import { Feedback } from "../../components/feedback";
+import { IconActionButton } from "../../components/actions/icon-action-button";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Button, Field, Input, Select } from "../../components/forms";
 import { Page, Panel, Toolbar } from "../../components/layout";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
@@ -428,18 +430,6 @@ export function ChartOfAccountsPage() {
         </Button>
       </header>
       <Toolbar className="accounting-workspace__toolbar coa-toolbar">
-        <Field label="شرکت" className="coa-toolbar__company">
-          <Select
-            value={companyId}
-            onChange={(event) => setCompanyId(event.target.value)}
-          >
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>
-                {company.legalName}
-              </option>
-            ))}
-          </Select>
-        </Field>
         <Field label="جست‌وجو" className="coa-toolbar__search">
           <Input
             value={search}
@@ -459,9 +449,10 @@ export function ChartOfAccountsPage() {
             <option value="inactive">غیرفعال</option>
           </Select>
         </Field>
-        <Button type="button" onClick={() => void reload()} disabled={busy}>
-          تازه‌سازی
-        </Button>
+        <RefreshButton
+          onClick={() => void reload()}
+          busy={busy}
+        />
       </Toolbar>
       {companies.length === 0 && !busy ? (
         <Feedback tone="warning">

@@ -7,6 +7,7 @@ import type {
 import type {
   PurchasePostingWorkspaceServices,
 } from "../../composition/purchase-posting/create-purchase-posting-workspace-services";
+import { RefreshButton } from "../../components/actions/refresh-button";
 
 const STATUS: Record<string, string> = {
   draft: "پیش‌نویس",
@@ -168,9 +169,7 @@ export function PurchasePostingPanel(props: {
           <h3>ثبت حسابداری خرید</h3>
           <p>مسیر ثبت از سند خرید تا دفتر کل، بدون ورود مجدد اطلاعات.</p>
         </div>
-        <button type="button" disabled={loading} onClick={() => void reload()}>
-          {loading ? "در حال بازخوانی…" : "بازخوانی ثبت"}
-        </button>
+        <RefreshButton label="بازخوانی ثبت" busy={loading} onClick={() => void reload()} />
       </header>
 
       {props.sourceType === "supplier-invoice" && (

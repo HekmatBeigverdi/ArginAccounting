@@ -1,0 +1,53 @@
+button.ui-refresh-button.ui-refresh-button {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  align-self: end;
+  width: var(--ui-density-control-height, 2.5rem);
+  height: var(--ui-density-control-height, 2.5rem);
+  min-width: var(--ui-density-control-height, 2.5rem);
+  min-height: var(--ui-density-control-height, 2.5rem);
+  padding: 0;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: .75rem;
+  background: var(--ui-surface);
+  color: var(--ui-text-muted);
+  line-height: 0;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .06);
+  cursor: pointer;
+  transition: background-color 90ms ease-out, border-color 90ms ease-out, color 90ms ease-out, box-shadow 120ms ease-out, transform 120ms ease-out;
+}
+
+button.ui-refresh-button.ui-refresh-button svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 120ms ease-out;
+}
+
+button.ui-refresh-button.ui-refresh-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--ui-primary);
+  background: var(--ui-primary);
+  color: var(--ui-surface);
+  box-shadow: 0 5px 14px rgb(5 150 105 / .3), 0 1px 3px rgb(15 23 42 / .1);
+}
+
+button.ui-refresh-button.ui-refresh-button:hover:not(:disabled) svg { transform: rotate(45deg); }
+button.ui-refresh-button.ui-refresh-button:active:not(:disabled) { transform: translateY(0) scale(.96); box-shadow: 0 1px 3px rgb(15 23 42 / .12); }
+button.ui-refresh-button.ui-refresh-button:focus-visible { outline: 3px solid var(--ui-focus-ring); outline-offset: 3px; }
+button.ui-refresh-button.ui-refresh-button.is-loading svg { animation: ui-refresh-spin .8s linear infinite; }
+button.ui-refresh-button.ui-refresh-button:disabled { border-color: var(--ui-border); background: var(--ui-surface-subtle); color: var(--ui-primary); opacity: .85; cursor: progress; }
+
+@keyframes ui-refresh-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  button.ui-refresh-button.ui-refresh-button,
+  button.ui-refresh-button.ui-refresh-button svg { transition: none; animation: none !important; }
+}

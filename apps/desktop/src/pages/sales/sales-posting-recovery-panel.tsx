@@ -6,6 +6,7 @@ import type {
 import {
   createSalesPostingRecoveryViewModel,
 } from "../../features/sales/sales-posting-recovery-view";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import "./sales-posting-recovery-panel.css";
 
 export interface SalesPostingRecoveryPanelProps {
@@ -41,13 +42,11 @@ export function SalesPostingRecoveryPanel(
           <p>وضعیت ثبت، بازیابی و مسیر ردیابی اثر حسابداری این سند</p>
         </div>
         {props.onRefresh && (
-          <button
-            type="button"
-            disabled={props.busy}
+          <RefreshButton
+            label="بازخوانی وضعیت"
+            busy={props.busy}
             onClick={props.onRefresh}
-          >
-            {props.busy ? "در حال بازخوانی…" : "بازخوانی وضعیت"}
-          </button>
+          />
         )}
       </header>
 

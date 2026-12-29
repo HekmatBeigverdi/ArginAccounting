@@ -22,6 +22,7 @@ import { SqliteCompanyRepository } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useAuthSession } from "../../app/providers/auth-session-provider";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { PersianDatePicker } from "../../components/forms";
 import {
   SearchableDropdown,
@@ -426,13 +427,10 @@ export function JournalVouchersPage() {
             چرخه عمر اسناد
           </Link>}
           {isEditorRoute && <Link className="journal-button" to="/accounting/journal-vouchers">بازگشت به فهرست</Link>}
-          {!isEditorRoute && <button
-            type="button"
+          {!isEditorRoute && <RefreshButton
             onClick={() => void reloadList()}
-            disabled={busy}
-          >
-            تازه‌سازی
-          </button>}
+            busy={busy}
+          />}
           {!isEditorRoute && <button
             className="journal-button journal-button--primary"
             type="button"

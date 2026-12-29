@@ -5,8 +5,10 @@
   --coa-subsidiary-accent: var(--ui-primary);
 }
 
-.coa-toolbar { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(14rem, 1fr) minmax(8rem, 10rem) auto; gap: var(--ui-density-gap); }
+.accounting-workspace .coa-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 10rem) auto; gap: var(--ui-density-gap); align-items: end; }
 .coa-toolbar__search { min-width: 0; }
+.coa-toolbar__search .ui-input, .coa-toolbar__status .ui-select { box-sizing: border-box; width: 100%; height: var(--ui-density-control-height); min-height: var(--ui-density-control-height); }
+.coa-toolbar__search, .coa-toolbar__status { align-self: end; }
 .coa-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-density-gap); }
 .coa-summary__item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); padding: .4rem .65rem; border-inline-start: .18rem solid var(--ui-border-strong); }
 .coa-summary__item span { color: var(--ui-text-muted); font-size: .7rem; }
@@ -75,5 +77,5 @@
 .coa-empty { padding: var(--ui-space-5); color: var(--ui-text-muted); text-align: center; }
 
 @media (max-width: 1200px) { .coa-layout { grid-template-columns: 1fr; } .coa-side { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; } }
-@media (max-width: 950px) { .coa-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coa-toolbar__search { grid-column: 1 / -1; } .coa-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coa-side { grid-template-columns: 1fr; } .coa-tree { height: min(58vh, 34rem); } }
-@media (max-width: 650px) { .coa-toolbar, .coa-summary, .coa-fields-row, .coa-settings-grid { grid-template-columns: 1fr; } .coa-toolbar__search { grid-column: auto; } .coa-tree-card__title { align-items: stretch; flex-direction: column; } .coa-tree-card__controls { justify-content: flex-start; } }
+@media (max-width: 950px) { .accounting-workspace .coa-toolbar { grid-template-columns: minmax(0, 1fr) minmax(7rem, 10rem) auto; } .coa-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .coa-side { grid-template-columns: 1fr; } .coa-tree { height: min(58vh, 34rem); } }
+@media (max-width: 650px) { .accounting-workspace .coa-toolbar { grid-template-columns: 1fr; } .coa-summary, .coa-fields-row, .coa-settings-grid { grid-template-columns: 1fr; } .coa-tree-card__title { align-items: stretch; flex-direction: column; } .coa-tree-card__controls { justify-content: flex-start; } }

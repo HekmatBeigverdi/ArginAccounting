@@ -25,6 +25,7 @@ import {
   type PurchaseWorkspaceServices,
 } from "../../composition/purchase/create-purchase-workspace-services";
 import { Feedback } from "../../components/feedback";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Page } from "../../components/layout";
 import { emptyLine, latinDigits, purchaseLineDrafts, purchaseLineInput, type LineDraft } from "./purchase-draft-form";
 import { PurchasePostingPanel } from "./purchase-posting-panel";
@@ -764,9 +765,11 @@ export function PurchaseDocumentsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="جست‌وجو در شماره سند یا تأمین‌کننده"
           />
-          <button onClick={() => void reload().then(() => selected && openDocument(selected.documentId))} disabled={loading}>
-            بازخوانی
-          </button>
+          <RefreshButton
+            label="بازخوانی"
+            onClick={() => void reload().then(() => selected && openDocument(selected.documentId))}
+            busy={loading}
+          />
           {can(purchasePermissions.create) && (
             <button className="primary" onClick={() => void openNew()}>
               سند خرید جدید

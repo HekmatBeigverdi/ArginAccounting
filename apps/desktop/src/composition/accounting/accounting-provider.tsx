@@ -24,6 +24,8 @@ import {
 } from "@argin/accounting-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
+import { RefreshButton } from "../../components/actions/refresh-button";
+
 import {
   desktopDataTopics,
   invalidateDesktopData,
@@ -230,9 +232,7 @@ export function AccountingProvider({ children }: PropsWithChildren) {
         <section className="application-bootstrap__card" role="alert">
           <h1>خطای راه‌اندازی حسابداری</h1>
           <p>اتصال سرویس‌های حسابداری به پایگاه داده محلی برقرار نشد.</p>
-          <button type="button" onClick={() => window.location.reload()}>
-            تلاش مجدد
-          </button>
+          <RefreshButton label="تلاش مجدد" onClick={() => window.location.reload()} />
         </section>
       </main>
     );

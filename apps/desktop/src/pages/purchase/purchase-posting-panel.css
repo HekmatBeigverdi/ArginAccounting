@@ -10,11 +10,12 @@
 .purchase-posting-panel__summary {
   display: flex;
   gap: 1rem;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
 }
 .purchase-posting-panel__header h3 { margin: 0 0 .25rem; }
 .purchase-posting-panel__header p { margin: 0; opacity: .72; }
+.purchase-posting-panel__summary { align-items: flex-start; }
 .purchase-posting-panel__summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

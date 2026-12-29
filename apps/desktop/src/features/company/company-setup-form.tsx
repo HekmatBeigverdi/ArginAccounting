@@ -164,7 +164,8 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
     >
       <fieldset className="company-setup-form__section">
         <legend>اطلاعات حقوقی شرکت</legend>
-        <div className="company-setup-form__grid">
+        <p className="company-setup-form__note">نوع فعالیت فقط الگوی مناسب را پیشنهاد می‌دهد؛ اعمال کدینگ پس از پیش‌نمایش و تأیید جداگانه انجام می‌شود.</p>
+        <div className="company-setup-form__grid basic-info-form-grid">
           <Field label="کد شرکت">
             <Input
               value={form.companyCode}
@@ -183,10 +184,7 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
               onChange={(event) => updateField("tradeName", event.target.value)}
             />
           </Field>
-          <Field
-            label="نوع فعالیت شرکت"
-            hint="این انتخاب فقط الگوی مناسب را پیشنهاد می‌دهد؛ اعمال کدینگ پس از پیش‌نمایش و تأیید جداگانه انجام می‌شود."
-          >
+          <Field label="نوع فعالیت شرکت">
             <Select
               value={form.activityType}
               onChange={(event) => updateField("activityType", event.target.value)}
@@ -214,7 +212,7 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
 
       <fieldset className="company-setup-form__section">
         <legend>دفتر مرکزی</legend>
-        <div className="company-setup-form__grid">
+        <div className="company-setup-form__grid basic-info-form-grid">
           <Field label="کد شعبه">
             <Input
               value={form.branchCode}
@@ -264,7 +262,7 @@ export function CompanySetupForm({ onCreated }: CompanySetupFormProps) {
       <fieldset className="company-setup-form__section">
         <legend>اطلاعات اولیه سامانه مودیان</legend>
         <p className="company-setup-form__note">تکمیل این بخش در حال حاضر اختیاری است.</p>
-        <div className="company-setup-form__grid">
+        <div className="company-setup-form__grid basic-info-form-grid">
           <Field label="شماره اقتصادی">
             <Input
               value={form.economicCode}

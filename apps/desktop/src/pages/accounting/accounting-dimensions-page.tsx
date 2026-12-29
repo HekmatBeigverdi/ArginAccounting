@@ -21,6 +21,7 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Field, Select } from "../../components/forms";
 import { Page } from "../../components/layout";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
@@ -498,9 +499,7 @@ export function AccountingDimensionsPage() {
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
-          <button type="button" disabled={busy} onClick={() => void reload()}>
-            تازه‌سازی
-          </button>
+          <RefreshButton busy={busy} onClick={() => void reload()} />
         </div>
       ) : null}
 

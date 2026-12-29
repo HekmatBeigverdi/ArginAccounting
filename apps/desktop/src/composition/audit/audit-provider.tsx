@@ -19,6 +19,8 @@ import {
   useAuthSession
 } from "../../app/providers/auth-session-provider";
 
+import { RefreshButton } from "../../components/actions/refresh-button";
+
 import {
   createAuditServices,
   type AuditServices
@@ -93,12 +95,7 @@ export function AuditProvider({
         <section className="application-bootstrap__card">
           <h1>خطای راه‌اندازی</h1>
           <p>{errorMessage}</p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-          >
-            تلاش مجدد
-          </button>
+          <RefreshButton label="تلاش مجدد" onClick={() => window.location.reload()} />
         </section>
       </main>
     );

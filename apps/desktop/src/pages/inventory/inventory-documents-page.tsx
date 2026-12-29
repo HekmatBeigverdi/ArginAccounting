@@ -36,6 +36,7 @@ import {
 } from "../../composition/inventory/create-inventory-workspace-services";
 import { createSalesPostingWorkspaceServices } from "../../composition/sales-posting/create-sales-posting-workspace-services";
 import { Feedback } from "../../components/feedback";
+import { RefreshButton } from "../../components/actions/refresh-button";
 import { Page } from "../../components/layout";
 import "./inventory-documents-page.css";
 import { formatInventoryLineLocation } from "./inventory-line-location";
@@ -682,13 +683,11 @@ export function InventoryDocumentsPage() {
               setPage(1);
             }}
           />
-          <button
-            type="button"
+          <RefreshButton
+            label="بازخوانی"
             onClick={() => void reload()}
-            disabled={loading}
-          >
-            بازخوانی
-          </button>
+            busy={loading}
+          />
           {can(inventoryPermissions.create) && (
             <button
               className="primary"

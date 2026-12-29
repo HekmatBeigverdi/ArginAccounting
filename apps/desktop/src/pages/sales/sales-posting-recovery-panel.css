@@ -8,7 +8,7 @@
 .sales-posting-recovery__header{
   display:flex;
   justify-content:space-between;
-  align-items:flex-start;
+  align-items:center;
   gap:var(--ui-density-gap);
 }
 .sales-posting-recovery__header h3{margin:0 0 4px}

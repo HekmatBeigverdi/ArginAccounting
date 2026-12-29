@@ -1,0 +1,128 @@
+.basic-info-dialog {
+  box-sizing: border-box;
+  width: min(58rem, 100%);
+  max-width: 58rem;
+  max-height: 92dvh;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.basic-info-dialog > header,
+.basic-info-dialog > form > header {
+  box-sizing: border-box;
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.basic-info-dialog > header h2,
+.basic-info-dialog > header h3,
+.basic-info-dialog > form > header h2,
+.basic-info-dialog > form > header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.basic-info-dialog > header p,
+.basic-info-dialog > form > header p {
+  margin: 0 0 .15rem;
+  color: var(--ui-primary);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+
+.basic-info-form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--ui-density-gap);
+}
+
+.basic-info-form-grid.product-form-grid--checks {
+  align-items: center;
+}
+
+.basic-info-form-grid > label:not(.product-check, .company-workspace__status-switch),
+.basic-info-form-grid .ui-field {
+  display: grid;
+  align-self: end;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--ui-text-muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.basic-info-form-grid input:not([type="checkbox"]),
+.basic-info-form-grid select,
+.basic-info-form-grid textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ui-density-control-height);
+  padding: .35rem .55rem;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+}
+
+.basic-info-form-grid textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.basic-info-form-grid .company-workspace__status-switch {
+  box-sizing: border-box;
+  min-height: var(--ui-density-control-height);
+  align-self: end;
+}
+
+.basic-info-form-grid .company-setup-form__wide {
+  grid-column: 1 / -1;
+}
+
+.basic-info-dialog fieldset {
+  min-width: 0;
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.basic-info-dialog fieldset legend {
+  padding-inline: var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.party-dialog.basic-info-dialog > form {
+  padding: var(--ui-space-3);
+}
+
+.party-dialog.basic-info-dialog .party-dialog__footer {
+  margin: var(--ui-space-3) calc(var(--ui-space-3) * -1) calc(var(--ui-space-3) * -1);
+}
+
+@media (max-width: 760px) {
+  .basic-info-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .basic-info-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .basic-info-dialog > header,
+  .basic-info-dialog > form > header {
+    padding-inline: var(--ui-space-3);
+  }
+}
