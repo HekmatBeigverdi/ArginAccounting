@@ -9,6 +9,7 @@ import {
   previewCodingTemplateWorkbookImport,
   publishCodingTemplateCommand,
   retireCodingTemplateCommand,
+  restoreCodingTemplateCommand,
   type CodingTemplate,
   type CodingTemplateApplicationHistory,
   type CodingTemplateAuthorizer,
@@ -27,7 +28,7 @@ import type { DatabaseExecutor } from "@argin/database";
 import type { Clock, EventBus, IdGenerator } from "@argin/platform";
 
 export interface CodingTemplateServices {
-  searchTemplates(text?: string): Promise<readonly CodingTemplate[]>;
+  searchTemplates(text?: string, lifecycle?: "published" | "retired"): Promise<readonly CodingTemplate[]>;
   searchVersions(templateId: string): Promise<readonly CodingTemplateVersionRecord[]>;
   recommend(company: Company): Promise<readonly CodingTemplate[]>;
   preview(companyId: string, versionId: string): Promise<CodingTemplatePreviewPlan>;
@@ -36,6 +37,7 @@ export interface CodingTemplateServices {
   previewUpgrade(companyId: string, applicationId: string, targetVersionId: string): Promise<CodingTemplateUpgradePlan>;
   previewWorkbook(file: File): Promise<CodingTemplateWorkbookImportPreview>;
   importWorkbook(file: File, fingerprint: string): Promise<void>;
+  restore(template: CodingTemplate): Promise<void>;
   retire(template: CodingTemplate): Promise<void>;
 }
 
@@ -86,11 +88,11 @@ export function createCodingTemplateServices(deps: Dependencies): CodingTemplate
   })().catch((error) => { builtInsReady = null; throw error; });
 
   return {
-    async searchTemplates(text) {
+    async searchTemplates(text, lifecycle = "published") {
       await ensureBuiltIns();
       return unitOfWork.run(async (r) => (await required(r.codingTemplates).search({
         ...(text?.trim() ? { text } : {}),
-        lifecycle: "published",
+        lifecycle,
         pagination: { page: 1, pageSize: 200 },
       })).items);
     },
@@ -150,6 +152,11 @@ export function createCodingTemplateServices(deps: Dependencies): CodingTemplate
       await importCodingTemplateWorkbook({
         source: await source(file), importKey: crypto.randomUUID(), expectedFileFingerprint: fingerprint,
         confirmed: true, actorId: deps.actorId,
+      }, runtime);
+    },
+    async restore(template) {
+      await restoreCodingTemplateCommand({
+        templateId: String(template.id), expectedOptimisticVersion: template.optimisticVersion, actorId: deps.actorId,
       }, runtime);
     },
     async retire(template) {

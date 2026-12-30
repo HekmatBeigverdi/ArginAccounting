@@ -2,7 +2,7 @@ import { createDomainEvent, type CorrelationContext, type DomainEvent } from "@a
 import type { AccountingUnitOfWork, AccountingUnitOfWorkRepositories } from "../contracts/accounting-unit-of-work.ts";
 import type { CodingTemplateAuthorizer, CodingTemplateClock, CodingTemplateEventPublisher, CodingTemplateIdentifierGenerator } from "../contracts/coding-template-runtime.ts";
 import type { CodingTemplateVersionContent } from "../domain/coding-template-items.ts";
-import { createCodingTemplate, publishCodingTemplate, retireCodingTemplate, updateCodingTemplateDraft, type CodingTemplate, type CodingTemplateActivityType, type CodingTemplateOwnership } from "../domain/coding-template.ts";
+import { createCodingTemplate, publishCodingTemplate, retireCodingTemplate, restoreCodingTemplate, updateCodingTemplateDraft, type CodingTemplate, type CodingTemplateActivityType, type CodingTemplateOwnership } from "../domain/coding-template.ts";
 import { codingTemplatePermissions, type CodingTemplatePermission } from "./coding-template-permissions.ts";
 
 export type CodingTemplateLifecycleErrorCode = "invalid_identifier" | "permission_denied" | "built_in_permission_required" | "repository_unavailable" | "template_not_found" | "template_code_exists" | "stale_version";
@@ -61,6 +61,8 @@ export interface RetireCodingTemplateCommand extends Context {
   readonly templateId: string;
   readonly expectedOptimisticVersion: number;
 }
+
+export type RestoreCodingTemplateCommand = RetireCodingTemplateCommand;
 
 function required(value: string, field: string): string {
   const result = value.trim();
@@ -133,7 +135,7 @@ function snapshot(
 function event(
   deps: CodingTemplateLifecycleDependencies,
   command: Context,
-  action: "created" | "draft-updated" | "published" | "retired",
+  action: "created" | "draft-updated" | "published" | "retired" | "restored",
   before: Readonly<CodingTemplate> | null,
   after: Readonly<CodingTemplate>,
   source: unknown = null,
@@ -350,51 +352,41 @@ export async function publishCodingTemplateCommand(
 
   return result;
 }
-export async function retireCodingTemplateCommand(
+export function retireCodingTemplateCommand(
   command: RetireCodingTemplateCommand,
   deps: CodingTemplateLifecycleDependencies,
 ): Promise<CodingTemplate> {
+  return changeArchiveStatus(command, deps, "retired");
+}
+
+export function restoreCodingTemplateCommand(
+  command: RestoreCodingTemplateCommand,
+  deps: CodingTemplateLifecycleDependencies,
+): Promise<CodingTemplate> {
+  return changeArchiveStatus(command, deps, "restored");
+}
+
+async function changeArchiveStatus(
+  command: RetireCodingTemplateCommand | RestoreCodingTemplateCommand,
+  deps: CodingTemplateLifecycleDependencies,
+  action: "retired" | "restored",
+): Promise<CodingTemplate> {
   const id = required(command.templateId, "templateId");
   const actorId = required(command.actorId, "actorId");
-
-  let emitted: DomainEvent | null = null;
-
-  const result = await deps.unitOfWork.run(async (all) => {
-    const { r, current } = await loadForMutation(
-      all,
-      id,
-      command.expectedOptimisticVersion,
-    );
-
+  const { value, emitted } = await deps.unitOfWork.run(async (all) => {
+    const { r, current } = await loadForMutation(all, id, command.expectedOptimisticVersion);
     await authorize(
       deps,
-      codingTemplatePermissions.retire,
+      action === "restored" ? codingTemplatePermissions.publish : codingTemplatePermissions.retire,
       current.ownership,
     );
-
-    // Retire template
-    const value = retireCodingTemplate(
-      current,
-      deps.clock.now().toISOString(),
-    );
-
+    const now = deps.clock.now().toISOString();
+    const value = action === "restored"
+      ? restoreCodingTemplate(current, now)
+      : retireCodingTemplate(current, now);
     await r.templates.update(value);
-
-    // Emit event
-    emitted = event(
-      deps,
-      { ...command, actorId },
-      "retired",
-      current,
-      value,
-    );
-
-    return value;
+    return { value, emitted: event(deps, { ...command, actorId }, action, current, value) };
   });
-
-  if (emitted) {
-    await deps.eventPublisher.publish(emitted);
-  }
-
-  return result;
+  await deps.eventPublisher.publish(emitted);
+  return value;
 }

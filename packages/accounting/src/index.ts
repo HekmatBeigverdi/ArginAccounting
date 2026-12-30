@@ -21,6 +21,7 @@ export {
   createCodingTemplate,
   publishCodingTemplate,
   retireCodingTemplate,
+  restoreCodingTemplate,
   updateCodingTemplateDraft,
 } from "./domain/coding-template.ts";
 
@@ -137,6 +138,7 @@ export {
   createCodingTemplateDraft,
   publishCodingTemplateCommand,
   retireCodingTemplateCommand,
+  restoreCodingTemplateCommand,
   updateCodingTemplateDraftCommand,
 } from "./application/coding-template-lifecycle.ts";
 export type {
@@ -145,6 +147,7 @@ export type {
   CreateCodingTemplateCommand,
   PublishCodingTemplateCommand,
   RetireCodingTemplateCommand,
+  RestoreCodingTemplateCommand,
   UpdateCodingTemplateDraftCommand,
 } from "./application/coding-template-lifecycle.ts";
 

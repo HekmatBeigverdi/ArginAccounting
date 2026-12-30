@@ -7,6 +7,7 @@ import {
   createCodingTemplateDraft,
   publishCodingTemplateCommand,
   retireCodingTemplateCommand,
+  restoreCodingTemplateCommand,
   updateCodingTemplateDraftCommand,
   IRAN_SERVICE_CODING_CATALOG,
   type AccountingUnitOfWorkRepositories,
@@ -175,7 +176,7 @@ test("authorizes custom lifecycle actions and emits correlated audit snapshots a
     f.dependencies,
   );
 
-  await retireCodingTemplateCommand(
+  const retired = await retireCodingTemplateCommand(
     {
       templateId: String(published.template.id),
       expectedOptimisticVersion: published.template.optimisticVersion,
@@ -184,12 +185,37 @@ test("authorizes custom lifecycle actions and emits correlated audit snapshots a
     f.dependencies,
   );
 
+  const command = {
+    templateId: String(retired.id),
+    expectedOptimisticVersion: retired.optimisticVersion,
+    actorId: "user-1",
+  };
+  await assert.rejects(
+    restoreCodingTemplateCommand(command, { ...f.dependencies, authorizer: fixture([codingTemplatePermissions.retire]).dependencies.authorizer }),
+    { code: "permission_denied" },
+  );
+  await assert.rejects(
+    restoreCodingTemplateCommand({ ...command, expectedOptimisticVersion: published.template.optimisticVersion }, f.dependencies),
+    { code: "stale_version" },
+  );
+  const restored = await restoreCodingTemplateCommand(command, f.dependencies);
+  assert.equal(restored.lifecycle, "published");
+  assert.equal(restored.id, published.template.id);
+  assert.equal(restored.latestPublishedVersion, published.template.latestPublishedVersion);
+  assert.equal(restored.optimisticVersion, retired.optimisticVersion + 1);
+  assert.equal(f.versions.length, 1);
+  await assert.rejects(
+    restoreCodingTemplateCommand({ ...command, expectedOptimisticVersion: restored.optimisticVersion }, f.dependencies),
+    { code: "invalid_lifecycle_transition" },
+  );
+
   const eventTypes = f.events.map((event) => event.eventType);
   assert.deepEqual(eventTypes, [
     "accounting.coding-template.created",
     "accounting.coding-template.draft-updated",
     "accounting.coding-template.published",
     "accounting.coding-template.retired",
+    "accounting.coding-template.restored",
   ]);
 
   assert.equal(f.events[0]?.correlationId, "corr-1");

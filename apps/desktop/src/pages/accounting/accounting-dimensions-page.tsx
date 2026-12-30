@@ -15,14 +15,11 @@ import {
   type AccountingDimensionMember,
   type AccountingDimensionType,
 } from "@argin/accounting";
-import type { Company } from "@argin/company";
-import { SqliteCompanyRepository } from "@argin/company-tauri";
-import { getDesktopDatabase } from "@argin/database-tauri";
 
+import { useActiveContext } from "../../app/providers/active-context-provider";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Feedback } from "../../components/feedback";
 import { RefreshButton } from "../../components/actions/refresh-button";
-import { Field, Select } from "../../components/forms";
 import { Page } from "../../components/layout";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
 import { AccountDimensionPolicyWorkspace } from "../../features/accounting/account-dimension-policy-workspace";
@@ -78,10 +75,29 @@ function nextStatus(status: "active" | "inactive"): "active" | "inactive" {
 }
 
 export function AccountingDimensionsPage() {
+  const { activeCompany, isLoading, error, companies } = useActiveContext();
+  if (!activeCompany) {
+    return (
+      <Page className="accounting-workspace dimensions-page" lang="fa" dir="rtl">
+        {error ? <Feedback tone="error">{error}</Feedback> : isLoading ? (
+          <Feedback tone="info">در حال دریافت اطلاعات شرکت…</Feedback>
+        ) : (
+          <Feedback tone="warning">
+            {companies.length === 0
+              ? "ابتدا از بخش «شرکت‌ها و شعب» یک شرکت ایجاد کنید."
+              : "ابتدا شرکت فعال را انتخاب کنید."}
+          </Feedback>
+        )}
+      </Page>
+    );
+  }
+
+  return <CompanyDimensions key={activeCompany.id} companyId={activeCompany.id} />;
+}
+
+function CompanyDimensions({ companyId }: { companyId: string }) {
   const { chartOfAccounts, dimensions } = useAccountingServices();
   const { session } = useAuthSession();
-  const [companies, setCompanies] = useState<readonly Company[]>([]);
-  const [companyId, setCompanyId] = useState("");
   const [types, setTypes] = useState<readonly AccountingDimensionType[]>([]);
   const [members, setMembers] = useState<readonly AccountingDimensionMember[]>(
     [],
@@ -116,18 +132,6 @@ export function AccountingDimensionsPage() {
       permissions.has("system.full-access") || permissions.has(permission),
     [permissions],
   );
-
-  useEffect(() => {
-    void getDesktopDatabase()
-      .then((database) => new SqliteCompanyRepository(database).findAll())
-      .then((values) => {
-        setCompanies(values);
-        setCompanyId((current) => current || values[0]?.id || "");
-      })
-      .catch((reason: unknown) =>
-        setError(getAccountingDimensionsErrorMessage(reason)),
-      );
-  }, []);
 
   const reload = useCallback(async () => {
     if (companyId === "" || !can(accountingDimensionsPermissions.view)) {
@@ -436,18 +440,6 @@ export function AccountingDimensionsPage() {
           </p>
           <p>تعریف انواع بُعد، اعضای سلسله‌مراتبی و سیاست‌های تخصیص به حساب</p>
         </div>
-        <Field label="شرکت" className="dimensions-company">
-          <Select
-            value={companyId}
-            onChange={(event) => setCompanyId(event.target.value)}
-          >
-            {companies.map((company) => (
-              <option key={company.id} value={company.id}>
-                {company.legalName}
-              </option>
-            ))}
-          </Select>
-        </Field>
       </header>
 
       <nav
@@ -466,11 +458,6 @@ export function AccountingDimensionsPage() {
         ))}
       </nav>
 
-      {companies.length === 0 && !busy ? (
-        <Feedback tone="warning">
-          ابتدا از بخش «شرکت‌ها و شعب» یک شرکت ایجاد کنید.
-        </Feedback>
-      ) : null}
       {error ? <Feedback tone="error">{error}</Feedback> : null}
       {message ? <Feedback tone="success">{message}</Feedback> : null}
 

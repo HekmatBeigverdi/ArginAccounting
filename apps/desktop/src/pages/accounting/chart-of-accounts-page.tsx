@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   type FormEvent,
   useCallback,
   useEffect,
@@ -23,17 +22,16 @@ import { getDesktopDatabase } from "@argin/database-tauri";
 import { useAuthSession } from "../../app/providers/auth-session-provider";
 import { Badge } from "../../components/data-display";
 import { Feedback } from "../../components/feedback";
-import { IconActionButton } from "../../components/actions/icon-action-button";
 import { RefreshButton } from "../../components/actions/refresh-button";
 import { Button, Field, Input, Select } from "../../components/forms";
 import { Page, Panel, Toolbar } from "../../components/layout";
 import { useAccountingServices } from "../../composition/accounting/accounting-provider";
 import {
-  accountLevelLabels,
   flattenAccountTree,
   getAccountingErrorMessage,
 } from "../../features/accounting/chart-of-accounts-presenter";
 
+import { AccountTree } from "./account-tree";
 import "./accounting-workspace.css";
 import "./chart-of-accounts-page.css";
 
@@ -49,14 +47,6 @@ interface AccountDraft {
   postingAllowed: boolean;
 }
 
-interface AccountTreeRow {
-  readonly account: Account;
-  readonly depth: number;
-  readonly hasChildren: boolean;
-  readonly isExpanded: boolean;
-}
-
-type AccountTreeStyle = CSSProperties & { "--coa-depth": number };
 type CodingLengthField = keyof Pick<
   AccountCodingSettings,
   "groupCodeLength" | "generalCodeLength" | "subsidiaryCodeLength"
@@ -83,79 +73,6 @@ const emptyDraft: AccountDraft = {
 function childAccountLevel(parent?: Account): AccountLevel {
   if (!parent) return "group";
   return parent.level === "group" ? "general" : "subsidiary";
-}
-
-function accountLevelInitial(level: AccountLevel): string {
-  if (level === "group") return "گ";
-  if (level === "general") return "ک";
-  return "م";
-}
-
-function accountLevelTone(level: AccountLevel): "info" | "warning" | "neutral" {
-  if (level === "group") return "info";
-  if (level === "general") return "warning";
-  return "neutral";
-}
-
-function accountMatches(
-  account: Account,
-  text: string,
-  statusFilter: "" | Account["status"],
-): boolean {
-  return (
-    (statusFilter === "" || account.status === statusFilter) &&
-    (text.length === 0 ||
-      account.code.toLocaleLowerCase("fa").includes(text) ||
-      account.name.toLocaleLowerCase("fa").includes(text) ||
-      (account.englishName ?? "").toLocaleLowerCase().includes(text))
-  );
-}
-
-function buildVisibleTreeRows(
-  accounts: readonly Account[],
-  collapsed: ReadonlySet<string>,
-  search: string,
-  statusFilter: "" | Account["status"],
-): readonly AccountTreeRow[] {
-  const byParent = new Map<string | null, Account[]>();
-  for (const account of accounts) {
-    const siblings = byParent.get(account.parentId) ?? [];
-    siblings.push(account);
-    byParent.set(account.parentId, siblings);
-  }
-  const text = search.trim().toLocaleLowerCase("fa");
-  const filtering = text.length > 0 || statusFilter !== "";
-  const visibleIds = new Set<string>();
-
-  if (filtering) {
-    const byId = new Map(
-      accounts.map((account) => [account.id, account] as const),
-    );
-    for (const account of accounts) {
-      if (!accountMatches(account, text, statusFilter)) continue;
-      let current: Account | undefined = account;
-      while (current) {
-        visibleIds.add(current.id);
-        current = current.parentId ? byId.get(current.parentId) : undefined;
-      }
-    }
-  }
-
-  const rows: AccountTreeRow[] = [];
-  const visit = (parentId: string | null, depth: number): void => {
-    for (const account of byParent.get(parentId) ?? []) {
-      if (filtering && !visibleIds.has(account.id)) continue;
-      const children = byParent.get(account.id) ?? [];
-      const hasChildren = children.some(
-        (child) => !filtering || visibleIds.has(child.id),
-      );
-      const isExpanded = filtering || !collapsed.has(account.id);
-      rows.push({ account, depth, hasChildren, isExpanded });
-      if (hasChildren && isExpanded) visit(account.id, depth + 1);
-    }
-  };
-  visit(null, 0);
-  return rows;
 }
 
 export function ChartOfAccountsPage() {
@@ -225,7 +142,6 @@ export function ChartOfAccountsPage() {
       const tree = await chartOfAccounts.getAccountTree(companyId);
       setSettings(loadedSettings);
       setAccounts(flattenAccountTree(tree).map(({ account }) => account));
-      setCollapsed(new Set());
     } catch (reason) {
       setError(getAccountingErrorMessage(reason));
     } finally {
@@ -237,10 +153,6 @@ export function ChartOfAccountsPage() {
     void reload();
   }, [reload]);
 
-  const treeRows = useMemo(
-    () => buildVisibleTreeRows(accounts, collapsed, search, statusFilter),
-    [accounts, collapsed, search, statusFilter],
-  );
   const groupCount = accounts.filter(
     (account) => account.level === "group",
   ).length;
@@ -250,28 +162,6 @@ export function ChartOfAccountsPage() {
   const subsidiaryCount = accounts.filter(
     (account) => account.level === "subsidiary",
   ).length;
-
-  function toggleNode(accountId: string): void {
-    setCollapsed((current) => {
-      const next = new Set(current);
-      if (next.has(accountId)) next.delete(accountId);
-      else next.add(accountId);
-      return next;
-    });
-  }
-
-  function expandAll(): void {
-    setCollapsed(new Set());
-  }
-  function collapseAll(): void {
-    setCollapsed(
-      new Set(
-        accounts
-          .filter((account) => account.level !== "subsidiary")
-          .map((account) => account.id),
-      ),
-    );
-  }
 
   function startCreate(parent?: Account): void {
     const level = childAccountLevel(parent);
@@ -481,90 +371,10 @@ export function ChartOfAccountsPage() {
       </div>
       <div className="coa-layout">
         <Panel className="coa-tree-card">
-          <div className="coa-tree-card__title">
-            <div>
-              <h2>ساختار حساب‌ها</h2>
-              <p>
-                شاخه‌ها را باز یا بسته کنید؛ در جست‌وجو مسیر والد حساب‌های منطبق
-                حفظ می‌شود.
-              </p>
-            </div>
-            <div className="coa-tree-card__controls">
-              <Badge tone="info">
-                {treeRows.length.toLocaleString("fa-IR")} ردیف
-              </Badge>
-              <Button type="button" compact onClick={expandAll}>
-                بازکردن همه
-              </Button>
-              <Button type="button" compact onClick={collapseAll}>
-                بستن همه
-              </Button>
-            </div>
-          </div>
-          <div className="coa-tree" role="tree" aria-label="درخت حساب‌ها">
-            {treeRows.map(({ account, depth, hasChildren, isExpanded }) => (
-              <article
-                key={account.id}
-                className={`coa-tree__row coa-tree__row--${account.level} ${account.status === "inactive" ? "coa-tree__row--inactive" : ""}`}
-                role="treeitem"
-                aria-level={depth + 1}
-                aria-expanded={hasChildren ? isExpanded : undefined}
-                style={{ "--coa-depth": depth } as AccountTreeStyle}
-              >
-                <div className="coa-tree__identity">
-                  <span className="coa-tree__rail" aria-hidden="true" />
-                  {hasChildren ? (
-                    <button
-                      type="button"
-                      className="coa-tree__toggle"
-                      aria-label={
-                        isExpanded
-                          ? `بستن شاخه ${account.name}`
-                          : `باز کردن شاخه ${account.name}`
-                      }
-                      onClick={() => toggleNode(account.id)}
-                    >
-                      {isExpanded ? "−" : "+"}
-                    </button>
-                  ) : (
-                    <span className="coa-tree__leaf" aria-hidden="true">
-                      •
-                    </span>
-                  )}
-                  <span
-                    className={`coa-tree__level-marker coa-tree__level-marker--${account.level}`}
-                    aria-hidden="true"
-                  >
-                    {accountLevelInitial(account.level)}
-                  </span>
-                  <div className="coa-tree__title">
-                    <div>
-                      <code dir="ltr">{account.code}</code>
-                      <strong>{account.name}</strong>
-                    </div>
-                    {account.englishName ? (
-                      <small dir="ltr">{account.englishName}</small>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="coa-tree__meta">
-                  <Badge tone={accountLevelTone(account.level)}>
-                    {accountLevelLabels[account.level]}
-                  </Badge>
-                  <span>
-                    {account.normalBalance === "debit" ? "بدهکار" : "بستانکار"}
-                  </span>
-                  {account.postingAllowed ? (
-                    <Badge tone="success">قابل ثبت</Badge>
-                  ) : (
-                    <span className="coa-tree__posting-muted">غیرقابل ثبت</span>
-                  )}
-                  <Badge
-                    tone={account.status === "active" ? "success" : "neutral"}
-                  >
-                    {account.status === "active" ? "فعال" : "غیرفعال"}
-                  </Badge>
-                </div>
+          <AccountTree accounts={accounts} search={search} statusFilter={statusFilter}
+            details="tooltip"
+            collapsed={collapsed} setCollapsed={setCollapsed}
+            renderActions={(account) => (
                 <div className="coa-tree__actions">
                   {account.level !== "subsidiary" &&
                   can(chartOfAccountsPermissions.create) ? (
@@ -605,14 +415,8 @@ export function ChartOfAccountsPage() {
                     </Button>
                   ) : null}
                 </div>
-              </article>
-            ))}
-            {treeRows.length === 0 ? (
-              <div className="coa-empty">
-                حسابی مطابق فیلترهای فعلی وجود ندارد.
-              </div>
-            ) : null}
-          </div>
+            )}
+          />
         </Panel>
         <aside className="coa-side">
           <Panel className="coa-card">

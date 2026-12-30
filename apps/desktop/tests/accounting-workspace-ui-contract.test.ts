@@ -5,6 +5,8 @@ import test from "node:test";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 const coa = read("../src/pages/accounting/chart-of-accounts-page.tsx");
+const tree = read("../src/pages/accounting/account-tree.tsx");
+const panels = read("../src/pages/accounting/coding-template-panels.tsx");
 const coaCss = read("../src/pages/accounting/chart-of-accounts-page.css");
 const dimensions = read("../src/pages/accounting/accounting-dimensions-page.tsx");
 const dimensionsCss = read("../src/pages/accounting/accounting-dimensions-page.css");
@@ -27,14 +29,16 @@ test("phase 10 to 13 accounting workspaces share the Phase 14 presentation langu
 });
 
 test("chart of accounts is a real collapsible hierarchical tree", () => {
-  assert.match(coa, /role="tree"/u);
-  assert.match(coa, /role="treeitem"/u);
-  assert.match(coa, /aria-level=\{depth \+ 1\}/u);
-  assert.match(coa, /aria-expanded=\{hasChildren \? isExpanded/u);
-  assert.match(coa, /toggleNode/u);
-  assert.match(coa, /expandAll/u);
-  assert.match(coa, /collapseAll/u);
-  assert.match(coa, /coa-tree__level-marker/u);
+  assert.match(coa, /<AccountTree /u);
+  assert.match(panels, /<AccountTree /u);
+  assert.match(tree, /role="tree"/u);
+  assert.match(tree, /role="treeitem"/u);
+  assert.match(tree, /aria-level=\{depth \+ 1\}/u);
+  assert.match(tree, /aria-expanded=\{hasChildren \? isExpanded/u);
+  assert.match(tree, /toggleNode/u);
+  assert.match(tree, /expandAll/u);
+  assert.match(tree, /collapseAll/u);
+  assert.match(tree, /coa-tree__level-marker/u);
   assert.match(coaCss, /--coa-indent/u);
   assert.match(coaCss, /coa-tree__rail/u);
   assert.match(coaCss, /border-inline-start/u);

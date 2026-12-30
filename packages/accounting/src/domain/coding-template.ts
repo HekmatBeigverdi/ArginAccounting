@@ -203,3 +203,22 @@ export function retireCodingTemplate(
     optimisticVersion: template.optimisticVersion + 1,
   });
 }
+
+export function restoreCodingTemplate(
+  template: Readonly<CodingTemplate>,
+  restoredAt: string,
+): Readonly<CodingTemplate> {
+  if (template.lifecycle !== "retired" || template.latestPublishedVersion === null) {
+    throw new CodingTemplateValidationError(
+      "invalid_lifecycle_transition",
+      "lifecycle",
+      "فقط الگوی بایگانی‌شده با نسخهٔ منتشرشده قابل بازگردانی است.",
+    );
+  }
+  return Object.freeze({
+    ...template,
+    lifecycle: "published",
+    updatedAt: restoredAt,
+    optimisticVersion: template.optimisticVersion + 1,
+  });
+}

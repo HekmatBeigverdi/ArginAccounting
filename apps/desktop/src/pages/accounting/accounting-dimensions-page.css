@@ -1,6 +1,5 @@
 .dimensions-page { color: var(--ui-text); }
 .dimensions-header { margin: 0; }
-.dimensions-company { width: min(20rem, 100%); }
 .dimensions-tabs { margin: 0; }
 
 .dimensions-toolbar,
