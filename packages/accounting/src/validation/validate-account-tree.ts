@@ -9,6 +9,12 @@ import type {
   AccountTreeValidationIssue,
 } from "./account-tree-validation-error.ts";
 
+const levelLabels: Record<AccountLevel, string> = {
+  group: "گروه",
+  general: "کل",
+  subsidiary: "معین",
+};
+
 const EXPECTED_PARENT_LEVEL: Readonly<
   Partial<Record<AccountLevel, AccountLevel>>
 > = Object.freeze({
@@ -74,8 +80,10 @@ function validateCodeLength(
     issues.push({
       field: "code",
       message:
-        `طول کد حساب سطح ${account.level} باید دقیقاً ` +
-        `${expectedLength} رقم باشد.`,
+        `کد «${account.code}» برای حساب ${levelLabels[account.level]} ` +
+        `${account.code.length.toLocaleString("fa-IR")} رقم دارد. ` +
+        `طبق تنظیمات کدینگ، طول کامل کد ${levelLabels[account.level]} باید ` +
+        `${expectedLength.toLocaleString("fa-IR")} رقم باشد.`,
     });
   }
 }
@@ -102,7 +110,7 @@ function validateRequiredParent(
     issues.push({
       field: "parentId",
       message:
-        "حساب کل و معین باید والد معتبر داشته باشند.",
+        `برای حساب ${levelLabels[account.level]} با کد «${account.code}» یک حساب ${account.level === "general" ? "گروه" : "کل"} به‌عنوان والد انتخاب کنید.`,
     });
   }
 }
@@ -148,8 +156,8 @@ function validateParentLevel(
     issues.push({
       field: "level",
       message:
-        `والد حساب سطح ${account.level} باید در سطح ` +
-        `${expectedLevel} باشد.`,
+        `والد انتخاب‌شده «${parent.code}» در سطح ${levelLabels[parent.level]} است. ` +
+        `برای حساب ${levelLabels[account.level]} با کد «${account.code}» والد از سطح ${levelLabels[expectedLevel]} انتخاب کنید.`,
     });
   }
 }
@@ -163,7 +171,7 @@ function validateCodePrefix(
     issues.push({
       field: "code",
       message:
-        "در کدینگ سلسله‌مراتبی، کد فرزند باید با کد والد شروع شود.",
+        `کد «${account.code}» باید با کد والد «${parent.code}» شروع شود.`,
     });
   }
 }

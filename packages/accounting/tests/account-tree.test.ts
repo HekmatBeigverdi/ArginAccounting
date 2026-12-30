@@ -191,7 +191,8 @@ test("enforces the configured code length for every level", () => {
     issues.map((issue) => issue.field),
     ["code"],
   );
-  assert.match(issues[0]?.message ?? "", /3/);
+  assert.match(issues[0]?.message ?? "", /کد «11» برای حساب گروه ۲ رقم دارد/);
+  assert.match(issues[0]?.message ?? "", /طول کامل کد گروه باید ۳ رقم باشد/);
 });
 
 test("requires a child code to start with its parent code in hierarchical mode", () => {

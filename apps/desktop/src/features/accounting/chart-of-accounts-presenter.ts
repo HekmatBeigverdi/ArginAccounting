@@ -1,6 +1,7 @@
 import type {
   Account,
   AccountLevel,
+  AccountCodingSettings,
   AccountTreeNode,
   ChartOfAccountsErrorCode
 } from "@argin/accounting";
@@ -19,6 +20,26 @@ export function flattenAccountTree(
     { account: node.account, depth },
     ...flattenAccountTree(node.children, depth + 1)
   ]);
+}
+
+export function getCodingLengthWarning(
+  accounts: readonly Account[],
+  settings: AccountCodingSettings
+): string {
+  const differences: string[] = [];
+  for (const level of ["group", "general", "subsidiary"] as const) {
+    const lengths = new Set(accounts
+      .filter((account) => account.level === level)
+      .map((account) => account.code.length));
+    const configured = settings[`${level}CodeLength`];
+    if (lengths.size === 0 || (lengths.size === 1 && lengths.has(configured))) continue;
+    const actual = [...lengths].sort((a, b) => a - b)
+      .map((length) => length.toLocaleString("fa-IR")).join(" و ");
+    differences.push(`${accountLevelLabels[level]} در درخت ${actual} رقم و در تنظیمات ${configured.toLocaleString("fa-IR")} رقم`);
+  }
+  return differences.length
+    ? `طول کدها با تنظیمات کدینگ شرکت سازگار نیست. ${differences.join("، ")}. طول هر سطح را با احتساب پیشوند والد بررسی و تنظیمات را ذخیره کنید.`
+    : "";
 }
 
 const errorMessages: Partial<Record<ChartOfAccountsErrorCode, string>> = {
@@ -55,6 +76,15 @@ export function getAccountingErrorMessage(error: unknown): string {
       error.code as ChartOfAccountsErrorCode
     ];
     if (mapped !== undefined) return mapped;
+  }
+  if (error && typeof error === "object" && "issues" in error && Array.isArray(error.issues)) {
+    const messages = error.issues.flatMap((issue: unknown) =>
+      issue && typeof issue === "object" && "message" in issue &&
+      typeof issue.message === "string" && issue.message.trim()
+        ? [issue.message.trim()]
+        : []
+    );
+    if (messages.length) return [...new Set(messages)].join(" ");
   }
   if (error instanceof Error && error.message.trim().length > 0) {
     return error.message;

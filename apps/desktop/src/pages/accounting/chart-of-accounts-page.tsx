@@ -20,6 +20,7 @@ import { SqliteCompanyRepository } from "@argin/company-tauri";
 import { getDesktopDatabase } from "@argin/database-tauri";
 
 import { useAuthSession } from "../../app/providers/auth-session-provider";
+import { ConfirmationDialog } from "../../components/confirmation-dialog";
 import { Badge } from "../../components/data-display";
 import { Feedback } from "../../components/feedback";
 import { RefreshButton } from "../../components/actions/refresh-button";
@@ -29,6 +30,7 @@ import { useAccountingServices } from "../../composition/accounting/accounting-p
 import {
   flattenAccountTree,
   getAccountingErrorMessage,
+  getCodingLengthWarning,
 } from "../../features/accounting/chart-of-accounts-presenter";
 
 import { AccountTree } from "./account-tree";
@@ -82,8 +84,11 @@ export function ChartOfAccountsPage() {
   const [companyId, setCompanyId] = useState("");
   const [accounts, setAccounts] = useState<readonly Account[]>([]);
   const [settings, setSettings] = useState<AccountCodingSettings | null>(null);
+  const [lengthWarning, setLengthWarning] = useState("");
   const [draft, setDraft] = useState<AccountDraft>(emptyDraft);
   const [editing, setEditing] = useState<Account | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Account | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | Account["status"]>("");
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
@@ -117,6 +122,7 @@ export function ChartOfAccountsPage() {
     if (companyId.length === 0) {
       setAccounts([]);
       setSettings(null);
+      setLengthWarning("");
       return;
     }
     setBusy(true);
@@ -141,7 +147,9 @@ export function ChartOfAccountsPage() {
       }
       const tree = await chartOfAccounts.getAccountTree(companyId);
       setSettings(loadedSettings);
-      setAccounts(flattenAccountTree(tree).map(({ account }) => account));
+      const loadedAccounts = flattenAccountTree(tree).map(({ account }) => account);
+      setAccounts(loadedAccounts);
+      setLengthWarning(getCodingLengthWarning(loadedAccounts, loadedSettings));
     } catch (reason) {
       setError(getAccountingErrorMessage(reason));
     } finally {
@@ -259,7 +267,8 @@ export function ChartOfAccountsPage() {
   }
 
   async function removeAccount(account: Account): Promise<void> {
-    if (!window.confirm(`حساب «${account.name}» حذف شود؟`)) return;
+    if (busy) return;
+    setDeleteError("");
     setBusy(true);
     setError("");
     try {
@@ -268,10 +277,16 @@ export function ChartOfAccountsPage() {
         accountId: account.id,
         expectedVersion: account.version,
       });
+      setPendingDelete(null);
+      if (editing?.id === account.id) {
+        startCreate();
+      } else if (draft.parentId === account.id) {
+        setDraft((current) => ({ ...current, parentId: "" }));
+      }
       setMessage("حساب حذف شد.");
       await reload();
     } catch (reason) {
-      setError(getAccountingErrorMessage(reason));
+      setDeleteError(getAccountingErrorMessage(reason));
     } finally {
       setBusy(false);
     }
@@ -282,6 +297,7 @@ export function ChartOfAccountsPage() {
   ): Promise<void> {
     event.preventDefault();
     if (settings === null) return;
+    setMessage("");
     setBusy(true);
     setError("");
     try {
@@ -290,6 +306,7 @@ export function ChartOfAccountsPage() {
         expectedVersion: settings.version,
       });
       setSettings(updated);
+      setLengthWarning(getCodingLengthWarning(accounts, updated));
       setMessage("تنظیمات کدینگ ذخیره شد.");
     } catch (reason) {
       setError(getAccountingErrorMessage(reason));
@@ -349,6 +366,7 @@ export function ChartOfAccountsPage() {
           ابتدا از بخش «شرکت‌ها و شعب» یک شرکت ایجاد کنید.
         </Feedback>
       ) : null}
+      {lengthWarning && <Feedback tone="warning">{lengthWarning}</Feedback>}
       {error ? <Feedback tone="error">{error}</Feedback> : null}
       {message ? <Feedback tone="success">{message}</Feedback> : null}
       <div className="coa-summary" aria-label="خلاصه ساختار حساب‌ها">
@@ -409,7 +427,13 @@ export function ChartOfAccountsPage() {
                       type="button"
                       compact
                       variant="danger"
-                      onClick={() => void removeAccount(account)}
+                      disabled={busy}
+                      onClick={() => {
+                        setMessage("");
+                        setError("");
+                        setDeleteError("");
+                        setPendingDelete(account);
+                      }}
                     >
                       حذف
                     </Button>
@@ -620,7 +644,7 @@ export function ChartOfAccountsPage() {
                 <div className="coa-card__title">
                   <div>
                     <h2>تنظیمات کدینگ</h2>
-                    <p>طول کدها و قواعد سلسله‌مراتبی شرکت</p>
+                    <p>طول کامل هر کد را با احتساب پیشوند والد وارد کنید.</p>
                   </div>
                   <Badge>نسخه {settings.version.toLocaleString("fa-IR")}</Badge>
                 </div>
@@ -630,7 +654,7 @@ export function ChartOfAccountsPage() {
                       <Input
                         type="number"
                         min={1}
-                        max={20}
+                        max={30}
                         value={settings[field]}
                         onChange={(event) =>
                           setSettings({
@@ -681,6 +705,18 @@ export function ChartOfAccountsPage() {
           ) : null}
         </aside>
       </div>
+      {pendingDelete && (
+        <ConfirmationDialog
+          title="حذف حساب"
+          description={`حساب «${pendingDelete.name}» با کد ${pendingDelete.code} حذف شود؟`}
+          confirmLabel="حذف حساب"
+          busyLabel="در حال حذف…"
+          busy={busy}
+          error={deleteError}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={() => void removeAccount(pendingDelete)}
+        />
+      )}
     </Page>
   );
 }
