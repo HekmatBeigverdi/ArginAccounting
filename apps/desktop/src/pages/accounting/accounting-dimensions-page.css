@@ -83,12 +83,14 @@
 .dimensions-table-wrap { max-width: 100%; overflow: auto; }
 .dimensions-table { width: 100%; min-width: 42rem; border-collapse: collapse; font-size: .87rem; }
 .dimensions-table th,
-.dimensions-table td { padding: var(--ui-table-cell-y) var(--ui-table-cell-x); border-bottom: 1px solid #edf2f7; text-align: right; vertical-align: middle; }
+.dimensions-table td { padding: var(--ui-table-cell-y) var(--ui-table-cell-x); border-bottom: 1px solid #edf2f7; text-align: center; vertical-align: middle; }
 .dimensions-table th { background: var(--ui-surface-subtle); color: #475569; font-size: .78rem; }
-.dimensions-table td:first-child b { display: inline-block; min-width: 5rem; margin-inline-end: var(--ui-space-2); color: var(--ui-primary); text-align: left; }
-.dimensions-actions { flex-wrap: wrap; gap: var(--ui-space-1); }
+.dimensions-table th:first-child,
+.dimensions-table td:first-child { text-align: right; overflow-wrap: anywhere; }
+.dimensions-table td:first-child b { display: block; direction: ltr; text-align: right; color: var(--ui-primary); font-size: .8rem; }
+.dimensions-actions { justify-content: center; flex-wrap: wrap; gap: var(--ui-space-1); }
 .dimensions-actions button,
-.dimensions-table td > button { min-height: 1.8rem; padding: .25rem .45rem; font-size: .72rem; }
+.dimensions-table td > button { white-space: nowrap; min-height: 1.8rem; padding: .25rem .45rem; font-size: .72rem; }
 .dimensions-danger { border-color: #fecaca !important; background: var(--ui-danger-soft) !important; color: var(--ui-danger) !important; }
 .dimensions-badge { display: inline-block; padding: .15rem .5rem; border-radius: var(--ui-radius-pill); font-size: .74rem; font-weight: 700; }
 .dimensions-badge--active { background: var(--ui-success-soft); color: var(--ui-success); }

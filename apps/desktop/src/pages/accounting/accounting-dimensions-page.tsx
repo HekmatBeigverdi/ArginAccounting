@@ -641,35 +641,37 @@ function DimensionTable({
                   {item.status === "active" ? "فعال" : "غیرفعال"}
                 </span>
               </td>
-              <td className="dimensions-actions">
-                {canUpdate ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onEdit(item)}
-                  >
-                    ویرایش
-                  </button>
-                ) : null}
-                {canChangeStatus ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onToggle(item)}
-                  >
-                    {item.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی"}
-                  </button>
-                ) : null}
-                {canDelete ? (
-                  <button
-                    type="button"
-                    className="dimensions-danger"
-                    disabled={busy}
-                    onClick={() => onDelete(item)}
-                  >
-                    حذف
-                  </button>
-                ) : null}
+              <td>
+                <div className="dimensions-actions">
+                  {canUpdate ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onEdit(item)}
+                    >
+                      ویرایش
+                    </button>
+                  ) : null}
+                  {canChangeStatus ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onToggle(item)}
+                    >
+                      {item.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                    </button>
+                  ) : null}
+                  {canDelete ? (
+                    <button
+                      type="button"
+                      className="dimensions-danger"
+                      disabled={busy}
+                      onClick={() => onDelete(item)}
+                    >
+                      حذف
+                    </button>
+                  ) : null}
+                </div>
               </td>
             </tr>
           ))}
@@ -727,35 +729,37 @@ function MemberTable({
                   {item.status === "active" ? "فعال" : "غیرفعال"}
                 </span>
               </td>
-              <td className="dimensions-actions">
-                {canUpdate ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onEdit(item)}
-                  >
-                    ویرایش
-                  </button>
-                ) : null}
-                {canChangeStatus ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => onToggle(item)}
-                  >
-                    {item.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی"}
-                  </button>
-                ) : null}
-                {canDelete ? (
-                  <button
-                    type="button"
-                    className="dimensions-danger"
-                    disabled={busy}
-                    onClick={() => onDelete(item)}
-                  >
-                    حذف
-                  </button>
-                ) : null}
+              <td>
+                <div className="dimensions-actions">
+                  {canUpdate ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onEdit(item)}
+                    >
+                      ویرایش
+                    </button>
+                  ) : null}
+                  {canChangeStatus ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onToggle(item)}
+                    >
+                      {item.status === "active" ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                    </button>
+                  ) : null}
+                  {canDelete ? (
+                    <button
+                      type="button"
+                      className="dimensions-danger"
+                      disabled={busy}
+                      onClick={() => onDelete(item)}
+                    >
+                      حذف
+                    </button>
+                  ) : null}
+                </div>
               </td>
             </tr>
           ))}
