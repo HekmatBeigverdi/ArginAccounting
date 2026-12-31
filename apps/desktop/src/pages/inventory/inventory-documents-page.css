@@ -27,8 +27,9 @@
 }
 .inventory-workspace button {
   min-height: var(--ui-density-control-height);
-  border: 1px solid var(--color-border, #cbd5e1);
-  background: var(--color-surface, #fff);
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-surface);
+  color: var(--ui-text);
   border-radius: 7px;
   padding: var(--ui-density-cell-y) var(--ui-density-cell-x);
   cursor: pointer;
@@ -38,14 +39,14 @@
   cursor: not-allowed;
 }
 .inventory-workspace button.primary {
-  background: var(--color-primary, #155eef);
+  background: var(--ui-primary);
   color: #fff;
-  border-color: transparent;
+  border-color: var(--ui-primary);
 }
 .inventory-workspace button.danger {
-  background: #fff5f5;
-  color: #b42318;
-  border-color: #f4c7c3;
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+  border-color: #fecaca;
 }
 .inventory-workspace button.link {
   border: 0;
@@ -54,7 +55,7 @@
   text-decoration: underline;
 }
 .inventory-workspace .danger-text {
-  color: #b42318;
+  color: var(--ui-danger);
 }
 .inventory-workspace__grid {
   display: grid;
@@ -325,4 +326,58 @@
   .inventory-modal .wide {
     grid-column: auto;
   }
+}
+
+.inventory-approval-dialog {
+  position: relative;
+  width: min(820px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: 0 20px 55px rgb(15 23 42 / .2);
+}
+.inventory-workspace button.inventory-approval-close {
+  position: absolute;
+  inset-inline-end: 1.5rem;
+  top: 1.25rem;
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.inventory-approval-dialog .governance-page { gap: var(--ui-space-4); }
+.inventory-approval-dialog .governance-header {
+  align-items: center;
+  padding: 0 0 var(--ui-space-4);
+  padding-inline-end: 3rem;
+  border-bottom: 1px solid var(--ui-border);
+}
+.inventory-approval-dialog .governance-header h2 { font-size: 1.15rem; }
+.inventory-approval-dialog .governance-header__actions > button { display: none; }
+.inventory-approval-dialog .governance-detail-grid { grid-template-columns: 1fr; }
+.inventory-approval-dialog .governance-definition-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+.inventory-approval-dialog .governance-definition-list > div {
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-subtle);
+}
+.inventory-approval-dialog .governance-timeline { gap: var(--ui-space-2); }
+.inventory-approval-dialog .governance-timeline li { background: var(--ui-surface); }
+@media (max-width: 600px) {
+  .inventory-approval-dialog .governance-definition-list { grid-template-columns: 1fr; }
+  .inventory-approval-dialog .governance-header { align-items: flex-start; }
 }

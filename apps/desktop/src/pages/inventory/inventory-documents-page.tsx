@@ -5,7 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useNavigate } from "react-router";
+import { ApprovalRequestDetailsPage } from "../approval/approval-request-details-page";
 import {
   InventoryApplicationError,
   createInventoryDocumentLine,
@@ -241,7 +241,7 @@ export function InventoryDocumentsPage() {
   const active = useActiveContext();
   const { session } = useAuthSession();
   const audit = useAuditServices();
-  const navigate = useNavigate();
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [services, setServices] = useState<InventoryWorkspaceServices | null>(
     null,
   );
@@ -344,6 +344,10 @@ export function InventoryDocumentsPage() {
     },
     [services, active.companyId],
   );
+
+  useEffect(() => {
+    if (!selected && items.length > 0) void openDocument(items[0].documentId);
+  }, [items, selected, openDocument]);
 
   useEffect(() => {
     let current = true;
@@ -663,7 +667,7 @@ export function InventoryDocumentsPage() {
     }
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / 50));
+  const totalPages = Math.max(1, Math.ceil(total / 15));
   const approvalRequestId = selected
     ? `inventory-document:${selected.companyId}:${selected.documentId}`
     : "";
@@ -863,11 +867,7 @@ export function InventoryDocumentsPage() {
                     )}
                   <button
                     type="button"
-                    onClick={() =>
-                      navigate(
-                        `/approval/requests/${encodeURIComponent(approvalRequestId)}`,
-                      )
-                    }
+                    onClick={() => setApprovalOpen(true)}
                   >
                     گردش تأیید
                   </button>
@@ -1002,6 +1002,14 @@ export function InventoryDocumentsPage() {
             )}
           </section>
         </div>
+        {approvalOpen && selected && (
+          <div className="inventory-modal inventory-approval-modal" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setApprovalOpen(false); }} onKeyDown={(event) => { if (event.key === "Escape") setApprovalOpen(false); }}>
+            <div className="inventory-approval-dialog" role="dialog" aria-modal="true" aria-label="گردش تأیید سند">
+              <button type="button" autoFocus className="inventory-approval-close" onClick={() => setApprovalOpen(false)} aria-label="بستن گردش تأیید">×</button>
+              <ApprovalRequestDetailsPage requestId={approvalRequestId} onClose={() => setApprovalOpen(false)} readOnly />
+            </div>
+          </div>
+        )}
         {newOpen && (
           <div className="inventory-modal" role="presentation">
             <form

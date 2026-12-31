@@ -263,7 +263,7 @@ export function createInventoryWorkspaceServices(input: {
 
   return {
     can,
-    list: (companyId, page, search) => reader.listDocuments({ filter: { companyId, search: search || null }, page: { page, pageSize: 50 }, sort: { field: "businessDate", direction: "desc" } }),
+    list: (companyId, page, search) => reader.listDocuments({ filter: { companyId, search: search || null }, page: { page, pageSize: 15 }, sort: { field: "businessDate", direction: "desc" } }),
     get: (companyId, documentId) => reader.getDocument(companyId, documentId),
     getLineLocationTitles: (companyId, documentId) => reader.getLineLocationTitles(companyId, documentId),
     async createDraft(args) {

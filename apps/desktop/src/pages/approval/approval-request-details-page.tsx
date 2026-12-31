@@ -69,8 +69,9 @@ function DefinitionItem({ label, children }: { label: string; children: React.Re
   );
 }
 
-export function ApprovalRequestDetailsPage() {
-  const { id = "" } = useParams();
+export function ApprovalRequestDetailsPage({ requestId, onClose, readOnly = false }: { requestId?: string; onClose?: () => void; readOnly?: boolean } = {}) {
+  const { id: routeId = "" } = useParams();
+  const id = requestId ?? routeId;
   const services = useAuditServices();
   const { journalLifecycle } = useAccountingServices();
   const { session } = useAuthSession();
@@ -213,9 +214,9 @@ export function ApprovalRequestDetailsPage() {
     return (
       <Page className="governance-page">
         <Feedback tone="error">{errorMessage || "درخواست یافت نشد."}</Feedback>
-        <Link className="governance-back-link" to="/approval/requests">
+        {onClose ? <button type="button" onClick={onClose}>بستن</button> : <Link className="governance-back-link" to="/approval/requests">
           بازگشت به درخواست‌های تأیید
-        </Link>
+        </Link>}
       </Page>
     );
   }
@@ -242,22 +243,23 @@ export function ApprovalRequestDetailsPage() {
     <Page className={`governance-page${journalRequest ? " governance-page--compact" : ""}`}>
       <header className="governance-header">
         <div>
-          <p className="governance-eyebrow">کنترل داخلی / جزئیات گردش تأیید</p>
-          <h2>{request.title}</h2>
-          <p>{request.description ?? "بدون توضیحات"}</p>
+          {!readOnly && <p className="governance-eyebrow">کنترل داخلی / جزئیات گردش تأیید</p>}
+          <h2>{readOnly ? "گردش تأیید سند" : request.title}</h2>
+          {!readOnly && <p>{request.description ?? "بدون توضیحات"}</p>}
         </div>
         <div className="governance-header__actions">
           <Badge tone={statusTone(request.status)}>{statusLabels[request.status]}</Badge>
-          <Link
+          {onClose ? <button type="button" onClick={onClose}>بستن</button> : <Link
             className="governance-back-link"
             to={journalRequest ? "/accounting/journal-vouchers/lifecycle" : "/approval/requests"}
           >
             بازگشت به فهرست
-          </Link>
+          </Link>}
         </div>
       </header>
 
       {errorMessage ? <Feedback tone="error">{errorMessage}</Feedback> : null}
+      {readOnly ? <Feedback tone="info">برای انجام عملیات تأیید، از دکمه‌های سند انبار استفاده کنید.</Feedback> : null}
 
       <div className="governance-detail-grid">
         <Card className="governance-detail-card">
@@ -286,7 +288,7 @@ export function ApprovalRequestDetailsPage() {
           </dl>
         </Card>
 
-        <Panel className="governance-action-form">
+        {!readOnly && <Panel className="governance-action-form">
           <SectionTitle
             title="عملیات مجاز"
             description="عملیات بر اساس وضعیت درخواست و مجوزهای کاربر نمایش داده می‌شوند."
@@ -339,7 +341,7 @@ export function ApprovalRequestDetailsPage() {
               </Button>
             ) : null}
           </div>
-        </Panel>
+        </Panel>}
       </div>
 
       <Panel>
